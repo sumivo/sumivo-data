@@ -77,10 +77,30 @@ python -m jobs.telegram --dry-run    # show what would be posted
 
 No dependencies beyond the Python standard library.
 
+## Stock market close (`market/`)
+
+On weekday evenings (18:30, 20:00 and 21:45 IST), `market.yml` reads NSE's public end-of-day files and saves the
+day to `history/market/days/YYYY-MM-DD.json` (committed): every NSE index (close, change, P/E, P/B, dividend
+yield), 16 sector indices, breadth of EQ-series stocks, new 52-week highs and lows (the day's high or low reached
+the previous 52-week high or low in NSE's 52-week file), the five biggest rises and falls in the Nifty 50, and the
+ECB's USD/INR reference rate (frankfurter.app). A day with no NSE index file is a holiday and is skipped.
+
+- The digest goes to Telegram when the repo secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_MARKET_CHAT_ID` are set. It
+  waits for the 52-week file and USD/INR until 21:30 IST, then posts without them. Facts only: no views or calls.
+- After saving, `market.yml` starts `data.yml`, which publishes `market/latest.json`, `market/history.json` (main
+  index closes and breadth for charts), `market/meta.json` and `market/days/<date>.json`.
+- NSE drops connections from user agents that contain a URL; requests send `sumivo-data/1.0`.
+
+```
+python -m market.build --date 2026-12-04   # one day
+python -m market.build --backfill 30       # the last 30 calendar days
+python -m market.telegram --dry-run        # show the digest
+```
+
 ## Data and licence
 
 - Source data: [Association of Mutual Funds in India](https://www.amfiindia.com/); RBI IFSC data via
   [razorpay/ifsc](https://github.com/razorpay/ifsc) (MIT); post offices: India Post via data.gov.in (Government Open Data License - India); job notices: the official sites of SSC, IBPS and ISRO
-  (titles and links only; always check the official notice). Not affiliated with AMFI, RBI, India Post, Razorpay or any recruiter.
+  (titles and links only; always check the official notice); market data: NSE's public end-of-day files. Not affiliated with AMFI, RBI, India Post, NSE, Razorpay or any recruiter.
 - Code: MIT. Derived datasets: free to reuse with attribution to Sumivo and AMFI.
 - Not investment advice. Past performance does not guarantee future returns.

@@ -4,6 +4,7 @@
 #   or when ifsc/ code changes. If the rebuild fails, the cached previous copy is published instead.
 # - Pincode: India Post's post office directory (data.gov.in), from the weekly records file in history/pincode/.
 # - Jobs: government job and exam notices, from history/jobs/state.json (kept up to date by jobs.yml).
+# - Market: daily NSE close digest, from history/market/days/ (saved by market.yml, which also starts this run).
 name: data
 on:
   schedule:
@@ -61,6 +62,9 @@ jobs:
       - name: Publish job alerts
         # No fetching here: the `jobs` workflow checks the sources every 3 hours and commits the state.
         run: python -m jobs.build --publish
+      - name: Publish market digest
+        # No fetching here: the `market` workflow saves each trading day's close and then starts this workflow.
+        run: python -m market.build --publish
       - name: Site files
         run: cp -r site/. public/
       - name: Commit new month-end history
