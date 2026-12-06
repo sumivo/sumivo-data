@@ -38,17 +38,19 @@ python -m ifsc.build --csv IFSC.csv     # local file
 
 ## Pincodes and post offices (`pincode/`)
 
-Once a month, `data.yml` downloads India Post's all-India post office directory from
-[data.gov.in](https://www.data.gov.in/) (resource `5c2f62fe-5afa-4119-a499-fec9d604d5bd`; needs the free API key in
-the repo secret `DATAGOV_API_KEY`). If a download fails, the previous month's copy stays published.
+India Post's all-India post office directory comes from [data.gov.in](https://www.data.gov.in/) (resource
+`5c2f62fe-5afa-4119-a499-fec9d604d5bd`). api.data.gov.in refuses GitHub's servers, so a weekly Windows scheduled
+task on a PC in India runs `scripts/pincode-weekly.ps1`: it downloads the records with the free API key (user
+environment variable `DATAGOV_API_KEY`) into `history/pincode/records.json.gz` and pushes it only when the data
+changed. The daily `data.yml` builds the files below from it.
 
 - `pincode/site.json`: states -> districts -> post office rows (read by the Sumivo site build)
 - `pincode/pin/<NNN>.json` + `pincode/index.json`: lookup files for the pincode search box, by the first 3 digits
 - `datasets/india-pincodes.csv`: the cleaned list (office type, delivery status, division, region, circle, coordinates)
 
 ```
-DATAGOV_API_KEY=... python -m pincode.build
-python -m pincode.build --json records.json   # saved API records
+DATAGOV_API_KEY=... python -m pincode.fetch   # download into history/pincode/records.json.gz
+python -m pincode.build                       # build public/pincode/ from it
 ```
 
 ## Government job and exam alerts (`jobs/`)

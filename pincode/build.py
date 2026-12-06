@@ -1,7 +1,9 @@
 """Pincode data build (India Post's all-India post office directory, from data.gov.in).
 
-    python -m pincode.build                  # download with $DATAGOV_API_KEY and write public/pincode/
-    python -m pincode.build --json FILE      # build from a saved list of API records (tests, offline)
+    python -m pincode.build                  # build from history/pincode/records.json.gz (what the daily workflow does)
+    python -m pincode.fetch                  # download with $DATAGOV_API_KEY into that file (weekly, on a PC in India:
+                                             # data.gov.in refuses GitHub's servers; see scripts/pincode-weekly.ps1)
+    python -m pincode.build --json FILE      # build from a saved list of API records (tests)
 
 Writes
   public/pincode/site.json          states -> districts -> post office rows: everything the Sumivo site renders
@@ -15,8 +17,8 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import gzip
 import json
-import os
 import re
 import shutil
 import sys
@@ -32,6 +34,7 @@ from ifsc.build import STATES, nice, slug
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 OUT = PUB / "pincode"
+RECORDS = ROOT / "history" / "pincode" / "records.json.gz"
 RESOURCE = "5c2f62fe-5afa-4119-a499-fec9d604d5bd"
 API = f"https://api.data.gov.in/resource/{RESOURCE}"
 PAGE = 5000          # records per API call
@@ -211,18 +214,25 @@ def write(result: dict) -> dict:
     return meta
 
 
+def read_records(path: Path) -> tuple[list[dict], dict]:
+    """{"info": {...}, "records": [...]} as written by pincode.fetch."""
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        d = json.load(fh)
+    return d["records"], d.get("info", {})
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--json", help="local JSON list of API records instead of downloading")
+    ap.add_argument("--json", help="local JSON list of API records (tests)")
+    ap.add_argument("--records", default=str(RECORDS), help="records file written by pincode.fetch")
     a = ap.parse_args(argv)
     if a.json:
         records, info = json.loads(Path(a.json).read_text(encoding="utf-8")), {"title": "local"}
     else:
-        key = os.environ.get("DATAGOV_API_KEY", "").strip()
-        if not key:
-            print("pincode: DATAGOV_API_KEY is not set", file=sys.stderr)
+        if not Path(a.records).exists():
+            print(f"pincode: {a.records} does not exist yet (run pincode.fetch on a PC in India)", file=sys.stderr)
             return 1
-        records, info = download(key)
+        records, info = read_records(Path(a.records))
     result = build(records, info)
     if result["site"]["offices"] < MIN_OFFICES and not a.json:
         print(f"pincode: only {result['site']['offices']} offices; refusing to publish a truncated dataset",
