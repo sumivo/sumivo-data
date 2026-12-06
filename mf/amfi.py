@@ -187,20 +187,32 @@ _ACRONYMS = {"SBI", "HDFC", "ICICI", "UTI", "LIC", "DSP", "PGIM", "ITI", "BOI", 
              "ELSS", "PSU", "ETF", "ETFS", "FOF", "NIFTY", "BSE", "S&P", "CPSE", "PSE", "NASDAQ", "MNC", "ESG",
              "IT", "FMCG", "US", "USA", "NYSE", "TRI", "EW", "PSB", "SDL", "CRISIL", "IBX", "AAA", "G-SEC",
              "GSEC", "MSCI", "EM", "SIP", "AMC", "NFO", "BHARAT", "II", "III", "IV", "SME", "TER", "LIQ", "MF",
-             "NRI", "ULIP", "REIT", "INVIT", "CRISIL-IBX", "PSU&", "&"}
+             "NRI", "ULIP", "REIT", "INVIT", "CRISIL-IBX", "PSU&", "&", "BNP", "PPFAS", "IDBI", "HDFC", "NJ", "CASE", "ETF", "FOF", "SBI", "BOB", "TATA"}
+
+
+_SMALL = {"of", "and", "the", "to", "for", "in", "on", "with"}
 
 
 def tidy_name(name: str) -> str:
-    """AMFI names are sometimes all caps ("SBI GILT FUND"). Title-case those, keeping acronyms."""
+    """AMFI names are sometimes all caps ("SBI GILT FUND") or have shouting words ("BANDHAN Small Cap").
+    Title-case those words, keeping known acronyms and short all-caps words (likely acronyms)."""
     name = re.sub(r"\s+", " ", name).strip(" -")
     letters = [c for c in name if c.isalpha()]
-    if letters and sum(c.isupper() for c in letters) / len(letters) > 0.8:
-        words = []
-        for w in name.split(" "):
-            core = w.strip("()-,.")
-            words.append(w if core.upper() in _ACRONYMS or any(ch.isdigit() for ch in core) else w.capitalize())
-        name = " ".join(words)
-    return name
+    shouting = bool(letters) and sum(c.isupper() for c in letters) / len(letters) > 0.8
+    words = []
+    for i, w in enumerate(name.split(" ")):
+        core = re.sub(r"[^A-Za-z&]", "", w)
+        if core.upper() in _ACRONYMS or any(ch.isdigit() for ch in w) or not core:
+            words.append(w)
+        elif shouting and core.lower() in _SMALL and i:
+            words.append(w.lower())
+        elif core.isupper() and (shouting or len(core) > 4):
+            words.append(w.capitalize())
+        elif not shouting and core.lower() in _SMALL and i and w[0].isupper() and w[1:].islower():
+            words.append(w.lower())   # "Bank Of India" -> "Bank of India"
+        else:
+            words.append(w)
+    return " ".join(words)
 
 
 def tidy_amc(amc: str) -> str:
