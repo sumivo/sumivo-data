@@ -70,7 +70,8 @@ def slug(s: str) -> str:
 
 def nice(s: str) -> str:
     """'ANDHERI (EAST) BRANCH' -> 'Andheri (East) Branch'. Keeps known acronyms and codes upper case."""
-    s = re.sub(r"\s+", " ", (s or "").strip())
+    s = re.sub(r"\s*,\s*(?=\S)", ", ", (s or "").strip().strip(","))
+    s = re.sub(r"\s+", " ", s)
     if not s:
         return ""
     out = []
@@ -83,6 +84,13 @@ def nice(s: str) -> str:
         else:
             out.append(re.sub(r"[A-Za-z]+", lambda m: m.group(0).capitalize(), w.lower()))
     return " ".join(out)
+
+
+def bank_name(s: str) -> str:
+    """Tidy the dataset's bank names: 'Amravati Merchants Co-operative BANK' -> '... Bank', 'X Bank,amravati' -> 'X Bank, Amravati'."""
+    s = re.sub(r"\bBANK\b", "Bank", s.strip())
+    s = re.sub(r"\s*,\s*(\w)", lambda m: ", " + m.group(1).upper(), s)
+    return re.sub(r"\s+", " ", s).rstrip(". ")
 
 
 def nice_address(s: str) -> str:
@@ -133,7 +141,7 @@ def build(text: str, version: str, released: str, extra: dict) -> dict:
         if not re.fullmatch(r"[A-Z]{4}0[A-Z0-9]{6}", ifsc):
             skipped["bad code"] += 1
             continue
-        bank = r["BANK"].strip() or names.get(ifsc[:4]) or (by_code[ifsc[:4]].most_common(1) or [("", 0)])[0][0]
+        bank = bank_name(r["BANK"].strip() or names.get(ifsc[:4]) or (by_code[ifsc[:4]].most_common(1) or [("", 0)])[0][0])
         st = state_code(r)
         micr = r["MICR"].strip()
         branches.append({
@@ -143,6 +151,20 @@ def build(text: str, version: str, released: str, extra: dict) -> dict:
             "neft": flag(r["NEFT"]), "rtgs": flag(r["RTGS"]), "imps": flag(r["IMPS"]), "upi": flag(r["UPI"]),
             "swift": r["SWIFT"].strip(),
         })
+
+    # The DISTRICT column is unreliable (branch names, or city and district swapped, for some banks). A name counts as
+    # a real district of a state when at least 3 banks use it there; pages group by that, else by city, else "Other".
+    users: dict[tuple, set] = defaultdict(set)
+    for b in branches:
+        if b["bank"] and b["st"]:
+            users[(b["st"], b["district"].lower())].add(b["bank"])
+    known = {k for k, v in users.items() if len(v) >= 3}
+
+    def area(b: dict) -> str:
+        for v in (b["district"], b["city"]):
+            if v and (b["st"], v.lower()) in known:
+                return v
+        return "Other"
 
     # Banks -> states -> rows (only rows with a bank name and a known state go on pages).
     banks: dict[str, dict] = {}
@@ -154,7 +176,7 @@ def build(text: str, version: str, released: str, extra: dict) -> dict:
         bk = banks.setdefault(k, {"slug": k, "name": b["bank"], "codes": Counter(), "states": {}})
         bk["codes"][b["code"]] += 1
         s = bk["states"].setdefault(b["st"], {"slug": slug(b["state"]), "name": b["state"], "rows": []})
-        s["rows"].append([b["ifsc"], b["branch"], b["city"], b["district"], b["micr"], b["address"], b["contact"]])
+        s["rows"].append([b["ifsc"], b["branch"], b["city"], area(b), b["micr"], b["address"], b["contact"]])
     own_code = {n.strip().lower(): c for c, n in names.items()}
     site_banks = []
     for bk in banks.values():
@@ -164,7 +186,7 @@ def build(text: str, version: str, released: str, extra: dict) -> dict:
         t = (types.get(own) or {}).get("type", "") if own else ""
         states = sorted(bk["states"].values(), key=lambda s: s["name"])
         for s in states:
-            s["rows"].sort(key=lambda x: (x[3], x[2], x[1], x[0]))
+            s["rows"].sort(key=lambda x: (x[3] == "Other", x[3], x[2], x[1], x[0]))
             s["count"] = len(s["rows"])
         site_banks.append({
             "slug": bk["slug"], "name": bk["name"], "code": main_code, "codes": sorted(bk["codes"]),

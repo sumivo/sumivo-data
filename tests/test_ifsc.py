@@ -37,6 +37,14 @@ class IfscTests(unittest.TestCase):
         self.assertEqual(build.nice("SBI MIDC BRANCH OF PUNE"), "SBI MIDC Branch of Pune")
         self.assertEqual(build.nice_address("FORT,MUMBAI 400001"), "Fort, Mumbai 400001")
 
+    def test_names_and_area(self):
+        self.assertEqual(build.bank_name("Amravati Merchants Co-operative BANK"), "Amravati Merchants Co-operative Bank")
+        self.assertEqual(build.bank_name("Mahila Nagarik Bank,bharuch."), "Mahila Nagarik Bank, Bharuch")
+        self.assertEqual(build.nice("KASTURBA GANDHI MARG,NEW DELHI"), "Kasturba Gandhi Marg, New Delhi")
+        # Fewer than 3 banks use any district here, so every row groups under "Other".
+        rows = [r for b in self.r["site"]["banks"] for s in b["states"] for r in s["rows"]]
+        self.assertTrue(rows and all(r[3] == "Other" for r in rows))
+
     def test_micr_validated(self):
         rows = {b["ifsc"]: b for b in self.r["branches"]}
         self.assertEqual(rows["SBIN0000300"]["micr"], "400002001")
