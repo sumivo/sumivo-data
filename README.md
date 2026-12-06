@@ -40,7 +40,7 @@ python -m ifsc.build --csv IFSC.csv     # local file
 
 India Post's all-India post office directory comes from [data.gov.in](https://www.data.gov.in/) (resource
 `5c2f62fe-5afa-4119-a499-fec9d604d5bd`). api.data.gov.in refuses GitHub's servers, so a weekly Windows scheduled
-task on a PC in India runs `scripts/pincode-weekly.ps1`: it downloads the records with the free API key (user
+task on a PC in India (at logon and every 3 hours; works once 7 days have passed) runs `scripts/pincode-weekly.ps1`: it downloads the records with the free API key (user
 environment variable `DATAGOV_API_KEY`) into `history/pincode/records.json.gz` and pushes it only when the data
 changed. The daily `data.yml` builds the files below from it.
 
