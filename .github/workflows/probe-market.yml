@@ -1,0 +1,22 @@
+# Temporary: checks that NSE's public archive files answer GitHub's runners. Delete after one run.
+name: probe-market
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          for u in \
+            "https://nsearchives.nseindia.com/content/indices/ind_close_all_04122026.csv" \
+            "https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_04122026.csv" \
+            "https://nsearchives.nseindia.com/content/indices/ind_nifty50list.csv" \
+            "https://nsearchives.nseindia.com/content/CM_52_wk_High_low_04122026.csv" \
+            "https://nsearchives.nseindia.com/archives/equities/mkt/MA041226.csv" \
+            "https://api.frankfurter.app/latest?from=USD&to=INR"; do
+            echo "$(curl -s -L -A "$UA" -o /dev/null -w '%{http_code} %{size_download}' --max-time 30 "$u")  $u"
+            echo "  no UA: $(curl -s -L -o /dev/null -w '%{http_code} %{size_download}' --max-time 30 "$u")"
+          done
