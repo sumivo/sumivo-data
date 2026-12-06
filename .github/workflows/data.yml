@@ -2,6 +2,7 @@
 # - Mutual funds: AMFI NAVs, returns, month-end history. AMFI publishes late evening IST; 02:30 UTC = 08:00 IST.
 # - IFSC: RBI branch codes via the razorpay/ifsc releases. Rebuilt only when a new release appears (cached by tag);
 #   or when ifsc/ code changes. If the rebuild fails, the cached previous copy is published instead.
+# - Pincode: India Post's post office directory from data.gov.in (secret DATAGOV_API_KEY), rebuilt monthly.
 # - Jobs: government job and exam notices, from history/jobs/state.json (kept up to date by jobs.yml).
 name: data
 on:
@@ -53,6 +54,37 @@ jobs:
           if python -m ifsc.build ${{ steps.ifsc.outputs.tag && format('--tag {0}', steps.ifsc.outputs.tag) || '' }}; then exit 0; fi
           if [ -f public/ifsc/site.json ]; then echo "::warning::IFSC build failed; publishing the previous copy"; exit 0; fi
           exit 1
+      - name: Month
+        id: month
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Restore pincode build
+        id: pincode-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            public/pincode
+            public/datasets/india-pincodes.csv
+          key: pincode-v1-${{ steps.month.outputs.month }}-${{ hashFiles('pincode/**') }}
+          restore-keys: pincode-v1-
+      - name: Build pincode data
+        id: pincode
+        # Refreshed once a month (India Post changes slowly). Never blocks the other datasets.
+        if: steps.pincode-cache.outputs.cache-hit != 'true'
+        env:
+          DATAGOV_API_KEY: ${{ secrets.DATAGOV_API_KEY }}
+        run: |
+          if python -m pincode.build; then echo "built=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -f public/pincode/site.json ]; then echo "::warning::Pincode build failed; publishing the previous copy"; exit 0; fi
+          echo "::warning::Pincode build failed and there is no previous copy; skipping pincode"
+      - name: Save pincode build
+        # Saved only after a fresh build, so a failed month is retried on the next daily run.
+        if: steps.pincode.outputs.built == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            public/pincode
+            public/datasets/india-pincodes.csv
+          key: ${{ steps.pincode-cache.outputs.cache-primary-key }}
       - name: Publish job alerts
         # No fetching here: the `jobs` workflow checks the sources every 3 hours and commits the state.
         run: python -m jobs.build --publish
