@@ -37,13 +37,21 @@ def pending(state: dict, now: dt.datetime | None = None) -> list[dict]:
     return sorted(items, key=lambda it: it["first_seen"])[:MAX_ITEMS]
 
 
+def site_page(it: dict) -> str:
+    """The item's organisation page on Sumivo: it loads the newest notices live, so a new one is listed at once."""
+    org = it["source"] + "/" if it["source"] in SHORT else ""
+    return f"{SITE}{org}?utm_source=telegram&utm_medium=channel"
+
+
 def render(items: list[dict]) -> list[str]:
     msgs = []
     for i in range(0, len(items), PER_MESSAGE):
         lines = []
         for it in items[i:i + PER_MESSAGE]:
             head = f"{ICON.get(it['kind'], '📢')} <b>{SHORT.get(it['source'], it['source'].upper())}</b> · {KINDS[it['kind']]}"
-            lines.append(f"{head}\n{html.escape(it['title'])}\n<a href=\"{html.escape(it['url'], quote=True)}\">Official notice</a>")
+            lines.append(f"{head}\n{html.escape(it['title'])}\n"
+                         f"👉 <a href=\"{html.escape(site_page(it), quote=True)}\">Details on Sumivo</a> · "
+                         f"<a href=\"{html.escape(it['url'], quote=True)}\">Official notice</a>")
         lines.append(f"More: <a href=\"{SITE}\">sumivo.dpdns.org/jobs</a>")
         msgs.append("\n\n".join(lines))
     return msgs

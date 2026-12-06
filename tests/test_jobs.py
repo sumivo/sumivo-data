@@ -131,6 +131,8 @@ class Telegram(unittest.TestCase):
         self.assertEqual(len(msgs), 2)
         self.assertIn("Post 0 Grade A &amp; B", msgs[0])
         self.assertIn("sumivo.dpdns.org/jobs", msgs[1])
+        self.assertIn('href="https://sumivo.dpdns.org/jobs/ssc/?utm_source=telegram&amp;utm_medium=channel"', msgs[0])
+        self.assertLess(msgs[0].index("Details on Sumivo"), msgs[0].index("Official notice"))
 
 
 if __name__ == "__main__":

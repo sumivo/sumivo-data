@@ -37,6 +37,12 @@ class PincodeTests(unittest.TestCase):
         self.assertEqual(by_pin["751024"]["delivery"], "Non-delivery")
         self.assertEqual(by_pin["751001"]["division"], "Bhubaneswar")
         self.assertIsNone(by_pin["751009"]["lat"])
+        self.assertEqual(by_pin["751001"]["region"].lower(), "bhubaneswar hq")
+
+    def test_no_region_placeholder(self):
+        r = dict(rec("Ramgarh S.O", "829122", "SO", "ODISHA"), regionname="DivReportingCircle")
+        offices = build.build([r], {"title": "t", "updated_date": "2026-11-30"})["offices"]
+        self.assertEqual(offices[0]["region"], "")
 
     def test_states_and_districts(self):
         names = [s["name"] for s in self.r["site"]["states"]]

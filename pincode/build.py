@@ -192,7 +192,9 @@ def build(records: list[dict], info: dict) -> dict:
             "pincode": pin, "office": name, "type": typ if typ in TYPES else "",
             "delivery": "Non-delivery" if "non" in r["delivery"].lower() else ("Delivery" if r["delivery"] else ""),
             "division": nice(re.sub(r"\s+Division$", "", r["division"], flags=re.I)),
-            "region": nice(re.sub(r"\s+Region$", "", r["region"], flags=re.I)),
+            # "DivReportingCircle": the division reports straight to the circle, so the office has no region.
+            "region": "" if missing(r["region"]) or re.sub(r"\W", "", r["region"]).lower() == "divreportingcircle"
+                      else nice(re.sub(r"\s+Region$", "", r["region"], flags=re.I)),
             "circle": nice(re.sub(r"\s+Circle$", "", r["circle"], flags=re.I)),
             "district": "" if missing(r["district"]) else nice(r["district"]),
             "state": "" if missing(r["state"]) else STATES.get(st, nice(r["state"])), "st": st,
