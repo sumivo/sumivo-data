@@ -1,0 +1,72 @@
+# Daily: build every dataset and publish them together on GitHub Pages (one Pages site, so one workflow).
+# - Mutual funds: AMFI NAVs, returns, month-end history. AMFI publishes late evening IST; 02:30 UTC = 08:00 IST.
+# - IFSC: RBI branch codes via the razorpay/ifsc releases. Rebuilt only when a new release appears (cached by tag);
+#   if the rebuild fails, the cached previous copy is published instead.
+name: data
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Build mutual fund data
+        run: python -m mf.build
+      - name: IFSC release tag
+        id: ifsc
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tag=$(gh api repos/razorpay/ifsc/releases/latest -q .tag_name || true)" >> "$GITHUB_OUTPUT"
+      - name: Restore IFSC build
+        id: ifsc-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/ifsc
+            public/datasets/india-ifsc-codes.csv
+          key: ifsc-v1-${{ steps.ifsc.outputs.tag || 'unknown' }}
+          restore-keys: ifsc-v1-
+      - name: Build IFSC data
+        if: steps.ifsc-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python -m ifsc.build ${{ steps.ifsc.outputs.tag && format('--tag {0}', steps.ifsc.outputs.tag) || '' }}; then exit 0; fi
+          if [ -f public/ifsc/site.json ]; then echo "::warning::IFSC build failed; publishing the previous copy"; exit 0; fi
+          exit 1
+      - name: Site files
+        run: cp -r site/. public/
+      - name: Commit new month-end history
+        run: |
+          git add history
+          if git diff --cached --quiet; then echo "no new history"; exit 0; fi
+          git config user.name "sumivo-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "History: month-end NAV snapshots"
+          git push -q origin HEAD:main
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
