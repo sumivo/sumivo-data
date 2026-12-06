@@ -36,6 +36,21 @@ python -m ifsc.build                    # latest release
 python -m ifsc.build --csv IFSC.csv     # local file
 ```
 
+## Pincodes and post offices (`pincode/`)
+
+Once a month, `data.yml` downloads India Post's all-India post office directory from
+[data.gov.in](https://www.data.gov.in/) (resource `5c2f62fe-5afa-4119-a499-fec9d604d5bd`; needs the free API key in
+the repo secret `DATAGOV_API_KEY`). If a download fails, the previous month's copy stays published.
+
+- `pincode/site.json`: states -> districts -> post office rows (read by the Sumivo site build)
+- `pincode/pin/<NNN>.json` + `pincode/index.json`: lookup files for the pincode search box, by the first 3 digits
+- `datasets/india-pincodes.csv`: the cleaned list (office type, delivery status, division, region, circle, coordinates)
+
+```
+DATAGOV_API_KEY=... python -m pincode.build
+python -m pincode.build --json records.json   # saved API records
+```
+
 ## Government job and exam alerts (`jobs/`)
 
 Every 3 hours, `jobs.yml` checks official recruiter sites and records notices it has not seen before:
@@ -63,7 +78,7 @@ No dependencies beyond the Python standard library.
 ## Data and licence
 
 - Source data: [Association of Mutual Funds in India](https://www.amfiindia.com/); RBI IFSC data via
-  [razorpay/ifsc](https://github.com/razorpay/ifsc) (MIT); job notices: the official sites of SSC, IBPS and ISRO
-  (titles and links only; always check the official notice). Not affiliated with AMFI, RBI, Razorpay or any recruiter.
+  [razorpay/ifsc](https://github.com/razorpay/ifsc) (MIT); post offices: India Post via data.gov.in (Government Open Data License - India); job notices: the official sites of SSC, IBPS and ISRO
+  (titles and links only; always check the official notice). Not affiliated with AMFI, RBI, India Post, Razorpay or any recruiter.
 - Code: MIT. Derived datasets: free to reuse with attribution to Sumivo and AMFI.
 - Not investment advice. Past performance does not guarantee future returns.
