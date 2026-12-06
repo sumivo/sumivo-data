@@ -90,17 +90,46 @@ def check(token: str, chat: str) -> int:
     return 0
 
 
+WELCOME = (
+    "👋 <b>Welcome to Sumivo Govt Jobs</b>\n\n"
+    "New notices from official recruiters, posted as they appear:\n"
+    "🆕 Jobs · 🎫 Admit cards · 📋 Results · 🔑 Answer keys\n\n"
+    "Sources so far: SSC, IBPS and ISRO. Every post links to the official notice: "
+    "always check the details and apply on the official website.\n\n"
+    f"All notices: <a href=\"{SITE}\">sumivo.dpdns.org/jobs</a>"
+)
+
+
+def welcome(token: str, chat: str) -> int:
+    """Post the welcome message and pin it (one-off, by hand)."""
+    try:
+        msg = api(token, "sendMessage", chat_id=chat, text=WELCOME, parse_mode="HTML",
+                  disable_web_page_preview="true")
+    except Exception as e:  # noqa: BLE001
+        print(f"::error::{e}")
+        return 1
+    print(f"posted welcome, message {msg['message_id']}")
+    try:
+        api(token, "pinChatMessage", chat_id=chat, message_id=msg["message_id"], disable_notification="true")
+    except Exception as e:  # noqa: BLE001
+        print(f"::error::posted but not pinned ({e}); give the bot the 'Edit messages' right or pin it by hand")
+        return 1
+    print("pinned")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true", help="check token and channel rights, post nothing")
+    ap.add_argument("--welcome", action="store_true", help="post and pin the channel's welcome message")
     a = ap.parse_args(argv)
-    if a.check:
+    if a.check or a.welcome:
         token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
         if not token or not chat:
             print("::error::TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set")
             return 1
-        return check(token, chat)
+        return check(token, chat) if a.check else welcome(token, chat)
     state = load_state()
     items = pending(state)
     if not items:
