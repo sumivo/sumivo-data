@@ -45,6 +45,7 @@ CHART = ["Nifty 50", "Nifty Bank", "Nifty Midcap 150", "Nifty Smallcap 250", "In
 MOVERS = 5
 LIST_MAX = 15            # 52-week high/low names kept per day (by turnover)
 HISTORY_DAYS = 400       # trading days in the published chart series
+SITE_DAYS = 60           # recent days in site.json (one archive page each on the site)
 
 
 class NotFound(Exception):
@@ -319,6 +320,12 @@ def publish(out: Path = OUT, days_dir: Path = DAYS) -> dict:
     history = {"dates": [d["date"] for d in recent], "series": series,
                "breadth": [[d["breadth"]["advances"], d["breadth"]["declines"]] for d in recent]}
     (out / "history.json").write_text(json.dumps(history, separators=(",", ":")), encoding="utf-8", newline="\n")
+    # One file for the Sumivo site build: the latest day in full, recent days without the all-indices table.
+    recent_days = [{k: v for k, v in d.items() if k not in ("posted", "indices", "built")}
+                   for d in reversed(days[-SITE_DAYS:])]
+    (out / "site.json").write_text(json.dumps({"latest": latest, "recent": recent_days, "history": history},
+                                              ensure_ascii=False, separators=(",", ":")),
+                                   encoding="utf-8", newline="\n")
     meta = {"days": len(days), "first": days[0]["date"], "latest": latest["date"], "built": latest["built"],
             "dates": [d["date"] for d in days], "source": SOURCE}
     (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8", newline="\n")

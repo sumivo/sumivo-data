@@ -103,6 +103,10 @@ class Assemble(unittest.TestCase):
             self.assertEqual(hist["series"]["Nifty 50"], [25698.9, 25698.9])
             self.assertEqual(hist["series"]["Nifty Midcap 150"], [None, None])
             self.assertTrue((out / "days" / "2026-12-03.json").exists())
+            site = json.loads((out / "site.json").read_text(encoding="utf-8"))
+            self.assertEqual([d["date"] for d in site["recent"]], ["2026-12-04", "2026-12-03"])
+            self.assertNotIn("indices", site["recent"][0])
+            self.assertIn("indices", site["latest"])
 
 
 class Telegram(unittest.TestCase):
