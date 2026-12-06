@@ -90,6 +90,49 @@ def coord(v: str, lo: float, hi: float) -> float | None:
     return round(x, 5) if lo <= x <= hi else None
 
 
+def missing(v: str) -> bool:
+    """India Post writes "NA" where it has no state or district."""
+    return v.strip().upper() in ("", "NA", "N/A", "N.A.", "-")
+
+
+def fill_places(offices: list[dict], share: float = 0.8) -> dict:
+    """Give offices with no state or district the ones their pincode has elsewhere in the list; failing that, the
+    state of their postal division, and its district when one district holds `share` of the division's offices.
+    An office still without a state or district stays off the pages (pincode lookup only)."""
+    by_pin, by_div = defaultdict(Counter), defaultdict(Counter)
+    for o in offices:
+        if o["st"] and o["district"]:
+            by_pin[o["pincode"]][(o["st"], o["district"])] += 1
+            by_div[(o["circle"], o["division"])][(o["st"], o["district"])] += 1
+    n = Counter()
+    for o in offices:
+        if (o["st"] and o["district"]) or (o["state"] and not o["st"]):   # complete, or a state we do not know
+            continue
+        pin = Counter({k: v for k, v in by_pin[o["pincode"]].items() if not o["st"] or k[0] == o["st"]})
+        div = Counter({k: v for k, v in by_div[(o["circle"], o["division"])].items()
+                       if not o["st"] or k[0] == o["st"]})
+        if pin:
+            (st, district), _ = pin.most_common(1)[0]
+            how = "pincode"
+        elif div:
+            states = Counter()
+            for (s, _d), c in div.items():
+                states[s] += c
+            st = states.most_common(1)[0][0]
+            (_s, district), c = Counter({k: v for k, v in div.items() if k[0] == st}).most_common(1)[0]
+            if c < share * states[st]:
+                district = ""
+            how = "division"
+        else:
+            n["unresolved"] += 1
+            continue
+        if not o["st"]:
+            o["st"], o["state"] = st, STATES.get(st, st)
+        o["district"] = o["district"] or district
+        n[how if o["district"] else how + ", state only"] += 1
+    return dict(n)
+
+
 def download(key: str) -> tuple[list[dict], dict]:
     """All records of the resource, paged. Returns (records, info about the resource)."""
     def get(offset: int) -> dict:
@@ -137,8 +180,8 @@ def build(records: list[dict], info: dict) -> dict:
             skipped["no office name"] += 1
             continue
         typ = re.sub(r"[^A-Z]", "", r["type"].upper())[:2] or suffix
-        st = state_code(r["state"])
-        if not st:
+        st = None if missing(r["state"]) else state_code(r["state"])
+        if not st and not missing(r["state"]):
             unknown_states[r["state"]] += 1
         key = (pin, name.lower(), typ)
         if key in seen:
@@ -151,13 +194,16 @@ def build(records: list[dict], info: dict) -> dict:
             "division": nice(re.sub(r"\s+Division$", "", r["division"], flags=re.I)),
             "region": nice(re.sub(r"\s+Region$", "", r["region"], flags=re.I)),
             "circle": nice(re.sub(r"\s+Circle$", "", r["circle"], flags=re.I)),
-            "district": nice(r["district"]) or "Other", "state": STATES.get(st, nice(r["state"])), "st": st,
+            "district": "" if missing(r["district"]) else nice(r["district"]),
+            "state": "" if missing(r["state"]) else STATES.get(st, nice(r["state"])), "st": st,
             "lat": coord(r["lat"], 6.0, 37.5), "lng": coord(r["lng"], 68.0, 97.5),
         })
 
+    filled = fill_places(offices)
+
     states: dict[str, dict] = {}
     for o in offices:
-        if not o["st"]:
+        if not o["st"] or not o["district"]:
             continue
         s = states.setdefault(o["st"], {"slug": slug(o["state"]), "name": o["state"], "st": o["st"], "districts": {}})
         d = s["districts"].setdefault(o["district"].lower(), {"slug": slug(o["district"]), "name": o["district"], "rows": []})
@@ -181,7 +227,8 @@ def build(records: list[dict], info: dict) -> dict:
             "source": {"name": "India Post via data.gov.in", "title": info.get("title", ""),
                        "date": str(info.get("updated_date", ""))[:10]},
             "offices": len(offices), "pincodes": len({o["pincode"] for o in offices}), "states": site_states}
-    return {"site": site, "offices": offices, "skipped": dict(skipped), "unknown_states": dict(unknown_states)}
+    return {"site": site, "offices": offices, "skipped": dict(skipped), "unknown_states": dict(unknown_states),
+            "filled": filled}
 
 
 def write(result: dict) -> dict:
@@ -209,7 +256,8 @@ def write(result: dict) -> dict:
             "pincodes": site["pincodes"], "states": len(site["states"]),
             "district_pages": sum(len(s["districts"]) for s in site["states"]), "lookup_files": len(chunks),
             "with_coordinates": sum(1 for o in offices if o["lat"] and o["lng"]),
-            "skipped": result["skipped"], "unknown_states": result["unknown_states"]}
+            "skipped": result["skipped"], "unknown_states": result["unknown_states"],
+            "filled_places": result.get("filled", {})}
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
     return meta
 

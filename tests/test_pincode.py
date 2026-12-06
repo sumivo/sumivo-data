@@ -47,6 +47,20 @@ class PincodeTests(unittest.TestCase):
         self.assertEqual([x[0] for x in od["districts"][0]["rows"]], ["751001", "751009", "751024"])
         self.assertEqual(od["pincodes"], 3)
 
+    def test_missing_state_and_district_filled(self):
+        recs = RECORDS + [rec("Na Pin B.O", "751009", "BO", "NA", district="NA"),
+                          rec("Na Div B.O", "751030", "BO", "NA", district="NA"),
+                          dict(rec("Lost B.O", "751031", "BO", "NA", district="NA"), divisionname="Nowhere Division")]
+        r = build.build(recs, {})
+        by_name = {o["office"]: o for o in r["offices"]}
+        self.assertEqual((by_name["Na Pin"]["st"], by_name["Na Pin"]["district"]), ("IN-OR", "Khordha"))
+        self.assertEqual((by_name["Na Div"]["st"], by_name["Na Div"]["district"]), ("IN-OR", "Khordha"))
+        self.assertEqual((by_name["Lost"]["st"], by_name["Lost"]["district"]), (None, ""))
+        self.assertEqual(r["filled"], {"pincode": 1, "division": 1, "unresolved": 1})
+        self.assertEqual(r["unknown_states"], {"ATLANTIS": 1})
+        od = r["site"]["states"][1]
+        self.assertEqual(od["offices"], 5)
+
     def test_field_name_variants(self):
         r = build.pick({"Office Name": "X B.O", "Pincode": "110001", "StateName": "DELHI"})
         self.assertEqual((r["office"], r["pincode"], r["state"]), ("X B.O", "110001", "DELHI"))
