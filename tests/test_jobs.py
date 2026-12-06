@@ -64,6 +64,12 @@ class Parsers(unittest.TestCase):
         self.assertEqual(items[1]["url"], "https://ssc.gov.in/")
         self.assertEqual(build.parse_ssc(SSC, "result")[0]["kind"], "result")
 
+    def test_ssc_duplicates(self):
+        a = build.make("ssc", "CHSL 2025: Tentative Answer Keys", "https://ssc.gov.in/a.pdf", "notice", "2026-12-04")
+        b = build.make("ssc", "CHSL 2025: Tentative Answer Keys", "https://ssc.gov.in/b.pdf", "answer-key", "2026-12-04")
+        c = build.make("ssc", "CHSL 2025: Tentative Answer Keys", "https://ssc.gov.in/c.pdf", "notice", "2026-12-05")
+        self.assertEqual([i["url"] for i in build.dedupe_ssc([a, b, c])], ["https://ssc.gov.in/b.pdf", "https://ssc.gov.in/c.pdf"])
+
     def test_kind(self):
         k = build.kind_of
         self.assertEqual(k("Tentative Answer Keys of CHSL"), "answer-key")

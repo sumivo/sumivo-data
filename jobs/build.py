@@ -115,7 +115,18 @@ def ssc() -> list[dict]:
         if str(data.get("statusCode")) != "200":
             raise RuntimeError(f"SSC {ct}: {data.get('statusMessage')}")
         out += parse_ssc(data, kind)
-    return out
+    return dedupe_ssc(out)
+
+
+def dedupe_ssc(items: list[dict]) -> list[dict]:
+    """SSC files many notices twice (notice board + answer keys, results, ...): keep the more specific copy."""
+    best: dict[tuple, dict] = {}
+    for it in items:
+        key = (it["title"].lower(), it["date"])
+        if key not in best or (best[key]["kind"] == "notice" and it["kind"] != "notice"):
+            best[key] = it
+    keep = {id(v) for v in best.values()}
+    return [it for it in items if id(it) in keep]
 
 
 def parse_ibps(page: str) -> list[dict]:
