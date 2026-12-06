@@ -83,7 +83,8 @@ def check(token: str, chat: str) -> int:
         return 1
     can_post = member.get("status") == "creator" or bool(member.get("can_post_messages"))
     print(f"bot @{me.get('username')}; chat {ch.get('type')} '{ch.get('title')}' (@{ch.get('username')}); "
-          f"bot status {member.get('status')}; can post: {can_post}")
+          f"bot status {member.get('status')}; can post: {can_post}; channel photo: {'set' if ch.get('photo') else 'none'}; "
+          f"pinned: {'yes' if ch.get('pinned_message') else 'no'}")
     if not can_post:
         print("::error::the bot is not an admin with 'Post messages' in this channel")
         return 1
