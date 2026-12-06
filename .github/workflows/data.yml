@@ -32,9 +32,11 @@ jobs:
         run: python -m mf.build
       - name: IFSC release tag
         id: ifsc
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: echo "tag=$(gh api repos/razorpay/ifsc/releases/latest -q .tag_name || true)" >> "$GITHUB_OUTPUT"
+        # Unauthenticated: the razorpay org's IP allow list rejects tokens. Empty tag = lookup failed.
+        run: |
+          tag=$(curl -fsS https://api.github.com/repos/razorpay/ifsc/releases/latest | python -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])' || true)
+          [[ "$tag" =~ ^v[0-9][0-9.]*$ ]] || tag=""
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Restore IFSC build
         id: ifsc-cache
         uses: actions/cache@v4
@@ -42,12 +44,10 @@ jobs:
           path: |
             public/ifsc
             public/datasets/india-ifsc-codes.csv
-          key: ifsc-v1-${{ steps.ifsc.outputs.tag || 'unknown' }}
+          key: ifsc-v1-${{ steps.ifsc.outputs.tag || github.run_id }}
           restore-keys: ifsc-v1-
       - name: Build IFSC data
         if: steps.ifsc-cache.outputs.cache-hit != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           if python -m ifsc.build ${{ steps.ifsc.outputs.tag && format('--tag {0}', steps.ifsc.outputs.tag) || '' }}; then exit 0; fi
           if [ -f public/ifsc/site.json ]; then echo "::warning::IFSC build failed; publishing the previous copy"; exit 0; fi

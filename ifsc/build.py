@@ -18,7 +18,6 @@ import csv
 import datetime as dt
 import io
 import json
-import os
 import re
 import shutil
 import sys
@@ -106,10 +105,8 @@ def flag(v: str) -> bool:
 def download(tag: str | None = None) -> tuple[str, str, str, dict]:
     """(csv text, release tag, release date, {bank code: name}) of the newest razorpay/ifsc release."""
     def get(url: str) -> bytes:
-        headers = {"User-Agent": "sumivo-data"}
-        if url.startswith("https://api.github.com/") and os.environ.get("GH_TOKEN"):
-            headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]   # avoids the shared-IP rate limit in Actions
-        req = urllib.request.Request(url, headers=headers)
+        # Unauthenticated on purpose: the razorpay org has an IP allow list that rejects tokens from other places.
+        req = urllib.request.Request(url, headers={"User-Agent": "sumivo-data"})
         with urllib.request.urlopen(req, timeout=120) as r:
             return r.read()
     rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/" + (f"tags/{tag}" if tag else "latest")))
