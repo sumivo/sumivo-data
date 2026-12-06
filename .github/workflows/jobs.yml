@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "15 */3 * * *"
   workflow_dispatch:
+    inputs:
+      telegram_check:
+        description: "Only check the Telegram bot (token, channel, post rights); post nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,14 +31,23 @@ jobs:
           python-version: "3.12"
       - name: Tests
         run: python -m unittest tests.test_jobs -v
+      - name: Telegram check only
+        if: ${{ inputs.telegram_check }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m jobs.telegram --check
       - name: Check sources
+        if: ${{ !inputs.telegram_check }}
         run: python -m jobs.build
       - name: Post to Telegram
+        if: ${{ !inputs.telegram_check }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m jobs.telegram
       - name: Save state
+        if: ${{ !inputs.telegram_check }}
         run: |
           git add history/jobs
           if git diff --cached --quiet; then echo "no change"; exit 0; fi

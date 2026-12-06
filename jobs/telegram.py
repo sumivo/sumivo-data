@@ -14,6 +14,7 @@ import html
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -58,10 +59,48 @@ def send(token: str, chat: str, text: str) -> None:
         raise RuntimeError(f"Telegram: {res.get('description')}")
 
 
+def api(token: str, method: str, **params) -> dict:
+    body = urllib.parse.urlencode(params).encode() if params else None
+    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", data=body)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            res = json.load(r)
+    except urllib.error.HTTPError as e:           # Telegram answers errors with a JSON body
+        res = json.load(e)
+    if not res.get("ok"):
+        raise RuntimeError(f"Telegram {method}: {res.get('description')}")
+    return res["result"]
+
+
+def check(token: str, chat: str) -> int:
+    """Post nothing: confirm the token works, the bot sees the channel and may post in it."""
+    try:
+        me = api(token, "getMe")
+        ch = api(token, "getChat", chat_id=chat)
+        member = api(token, "getChatMember", chat_id=chat, user_id=me["id"])
+    except Exception as e:  # noqa: BLE001
+        print(f"::error::{e}")
+        return 1
+    can_post = member.get("status") == "creator" or bool(member.get("can_post_messages"))
+    print(f"bot @{me.get('username')}; chat {ch.get('type')} '{ch.get('title')}' (@{ch.get('username')}); "
+          f"bot status {member.get('status')}; can post: {can_post}")
+    if not can_post:
+        print("::error::the bot is not an admin with 'Post messages' in this channel")
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--check", action="store_true", help="check token and channel rights, post nothing")
     a = ap.parse_args(argv)
+    if a.check:
+        token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
+        if not token or not chat:
+            print("::error::TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set")
+            return 1
+        return check(token, chat)
     state = load_state()
     items = pending(state)
     if not items:
