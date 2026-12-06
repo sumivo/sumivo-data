@@ -1,0 +1,44 @@
+# Every 3 hours: check official recruiter sites for new notices, post them to Telegram, save the state.
+# The state (history/jobs/state.json) is committed only when it changes; the daily `data` workflow publishes it
+# to GitHub Pages as jobs/items.json and jobs/meta.json.
+# Telegram is optional: add repo secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to turn it on.
+name: jobs
+on:
+  schedule:
+    - cron: "15 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jobs
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest tests.test_jobs -v
+      - name: Check sources
+        run: python -m jobs.build
+      - name: Post to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m jobs.telegram
+      - name: Save state
+        run: |
+          git add history/jobs
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "sumivo-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Jobs: new notices"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1

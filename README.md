@@ -36,11 +36,34 @@ python -m ifsc.build                    # latest release
 python -m ifsc.build --csv IFSC.csv     # local file
 ```
 
+## Government job and exam alerts (`jobs/`)
+
+Every 3 hours, `jobs.yml` checks official recruiter sites and records notices it has not seen before:
+
+| Source | How |
+|---|---|
+| SSC | the JSON API behind ssc.gov.in's notice board, results, admit card and answer key pages |
+| IBPS | open online registrations on the www.ibps.in home page |
+| ISRO | the Recruitment Notice table on www.isro.gov.in/Careers.html |
+
+- `history/jobs/state.json` (committed when it changes) remembers every notice seen. Notices found on a source's
+  first successful run are stored without announcing them, so adding a source doesn't flood the channel.
+- A failing source is reported in `jobs/meta.json` (`health`) and keeps its old notices; the others carry on.
+- New notices go to Telegram when the repo secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set (at most
+  15 a run, only notices from the last 3 days).
+- The daily `data.yml` run publishes `jobs/items.json` (last 180 days) and `jobs/meta.json`.
+
+```
+python -m jobs.build                 # check sources, update state, write public/jobs/
+python -m jobs.telegram --dry-run    # show what would be posted
+```
+
 No dependencies beyond the Python standard library.
 
 ## Data and licence
 
 - Source data: [Association of Mutual Funds in India](https://www.amfiindia.com/); RBI IFSC data via
-  [razorpay/ifsc](https://github.com/razorpay/ifsc) (MIT). Not affiliated with AMFI, RBI or Razorpay.
+  [razorpay/ifsc](https://github.com/razorpay/ifsc) (MIT); job notices: the official sites of SSC, IBPS and ISRO
+  (titles and links only; always check the official notice). Not affiliated with AMFI, RBI, Razorpay or any recruiter.
 - Code: MIT. Derived datasets: free to reuse with attribution to Sumivo and AMFI.
 - Not investment advice. Past performance does not guarantee future returns.
