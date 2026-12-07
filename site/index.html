@@ -43,6 +43,15 @@ calls. Browse it at <a href="https://sumivo.dpdns.org/markets/">sumivo.dpdns.org
 <li><a href="market/history.json">market/history.json</a>: daily closes of the main indices and breadth</li>
 <li><a href="market/meta.json">market/meta.json</a>: dates available; each day is at <code>market/days/YYYY-MM-DD.json</code></li>
 </ul>
+<h2>Mandi (wholesale market) prices</h2>
+<p>Daily wholesale prices of farm produce in APMC markets across India, from AGMARKNET via the Open Government Data
+Platform India (data.gov.in). Prices are in rupees per quintal (100 kg): minimum, maximum and modal (most common).</p>
+<ul>
+<li><a href="mandi/meta.json">mandi/meta.json</a>: latest date, every commodity with its typical price and change, every state</li>
+<li><code>mandi/commodity/&lt;name&gt;.json</code>: every market's latest price and the daily national trend</li>
+<li><code>mandi/state/&lt;name&gt;.json</code>: typical prices of each commodity in a state, with its markets</li>
+<li><a href="mandi/latest.csv">mandi/latest.csv</a>: every market's latest price</li>
+</ul>
 <p>Not investment advice. Mutual fund investments are subject to market risks; read all scheme-related documents carefully. Past performance does not guarantee future returns.</p>
 </body>
 </html>

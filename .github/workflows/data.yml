@@ -65,6 +65,10 @@ jobs:
       - name: Publish market digest
         # No fetching here: the `market` workflow saves each trading day's close and then starts this workflow.
         run: python -m market.build --publish
+      - name: Publish mandi prices
+        # From history/mandi/days/, downloaded every few hours from a PC in India (data.gov.in refuses GitHub's
+        # servers; see scripts/mandi-daily.ps1). Never blocks the other datasets.
+        run: python -m mandi.build --publish || echo "::warning::Mandi build failed; skipping mandi"
       - name: Site files
         run: cp -r site/. public/
       - name: Commit new month-end history
