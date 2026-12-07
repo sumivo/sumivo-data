@@ -1,6 +1,6 @@
 # Mandi prices: download from data.gov.in every 3 hours and post the daily digest to the Sumivo Markets Telegram
 # channel (shared with the NSE close). api.data.gov.in refuses GitHub's servers, so the download goes through the
-# Cloudflare relay (cloudflare/worker.js, variable DATAGOV_RELAY, secret DATAGOV_RELAY_TOKEN). The 15:37 UTC run
+# Cloudflare relay (cloudflare/worker.js, variable DATAGOV_RELAY, optional secret DATAGOV_RELAY_TOKEN). The 15:37 UTC run
 # (21:07 IST) posts today's prices, the 03:37 UTC run (09:07 IST) a missed day; the others only add prices.
 # The sumivo-cron Worker starts a run when GitHub drops the schedule. A run with nothing new does nothing.
 name: mandi
@@ -35,7 +35,7 @@ jobs:
         # A failed download still lets the digest post from the prices already saved.
         env:
           DATAGOV_API_KEY: ${{ secrets.DATAGOV_API_KEY }}
-          DATAGOV_RELAY: ${{ vars.DATAGOV_RELAY }}
+          DATAGOV_RELAY: ${{ vars.DATAGOV_RELAY || 'https://sumivo-cron.mystuff008.workers.dev' }}
           DATAGOV_RELAY_TOKEN: ${{ secrets.DATAGOV_RELAY_TOKEN }}
           DAYS: ${{ inputs.days || '3' }}
         run: python -m mandi.fetch --days "$DAYS" || echo "::warning::Mandi download failed; posting from saved prices"

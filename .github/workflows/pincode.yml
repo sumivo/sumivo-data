@@ -1,6 +1,6 @@
 # Pincode: weekly refresh of India Post's post office directory from data.gov.in into history/pincode/records.json.gz.
 # api.data.gov.in refuses GitHub's servers, so the download goes through the Cloudflare relay (cloudflare/worker.js,
-# variable DATAGOV_RELAY, secret DATAGOV_RELAY_TOKEN). The daily `data` workflow builds the pages from the file.
+# variable DATAGOV_RELAY, optional secret DATAGOV_RELAY_TOKEN). The daily `data` workflow builds the pages from the file.
 # The sumivo-cron Worker starts a run when GitHub drops the schedule.
 name: pincode
 on:
@@ -27,7 +27,7 @@ jobs:
       - name: Download directory
         env:
           DATAGOV_API_KEY: ${{ secrets.DATAGOV_API_KEY }}
-          DATAGOV_RELAY: ${{ vars.DATAGOV_RELAY }}
+          DATAGOV_RELAY: ${{ vars.DATAGOV_RELAY || 'https://sumivo-cron.mystuff008.workers.dev' }}
           DATAGOV_RELAY_TOKEN: ${{ secrets.DATAGOV_RELAY_TOKEN }}
         run: python -m pincode.fetch
       - name: Save

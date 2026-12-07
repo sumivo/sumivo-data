@@ -9,16 +9,22 @@
 //      pincode  last run older than 7 days 2 h
 //    Secret GITHUB_TOKEN: fine-grained token, repository sumivo/sumivo-data only, "Actions: read and write".
 //
-// 2. Relay for api.data.gov.in, which refuses GitHub's servers: GET /datagov/resource/<id>?... with header
-//    X-Relay-Token (secret RELAY_TOKEN) is fetched by a Durable Object placed in Asia-Pacific, retried on
-//    Cloudflare 52x errors. The API key stays in the query, sent by the workflow; the Worker never stores it.
+// 2. Relay for api.data.gov.in, which refuses GitHub's servers: GET /datagov/resource/<id>?... is fetched by a
+//    Durable Object placed in Asia-Pacific, retried on Cloudflare 52x errors. Only the datasets in RESOURCES pass,
+//    and each request carries its own data.gov.in API key (the workflow's secret); the Worker stores none. Optional
+//    secret RELAY_TOKEN: when set, requests must also send it in header X-Relay-Token.
 //
 // Deploy: cd cloudflare && npx wrangler deploy. Logs: Cloudflare dashboard > Workers > sumivo-cron > Logs.
 import { DurableObject } from "cloudflare:workers";
 
 const REPO = "sumivo/sumivo-data";
 const UPSTREAM = "https://api.data.gov.in";
-const PATH = /^\/datagov(\/resource\/[0-9a-f-]{36})$/;
+const PATH = /^\/datagov\/resource\/([0-9a-f-]{36})$/;
+const RESOURCES = new Set([
+  "9ef84268-d588-465a-a308-a864a43d0070", // mandi: current daily prices
+  "35985678-0d79-46b4-9ed6-6f13308a1d24", // mandi: variety-wise daily prices (history)
+  "5c2f62fe-5afa-4119-a499-fec9d604d5bd", // pincode: post office directory
+]);
 
 export class Relay extends DurableObject {
   async fetch(request) {
@@ -53,10 +59,13 @@ async function sameText(a, b) {
 
 async function relay(request, env) {
   const u = new URL(request.url);
-  if (request.method !== "GET" || !PATH.test(u.pathname)) return new Response("not found", { status: 404 });
-  const token = (request.headers.get("x-relay-token") || "").trim();
+  const m = u.pathname.match(PATH);
+  if (request.method !== "GET" || !m || !RESOURCES.has(m[1])) return new Response("not found", { status: 404 });
+  if (!u.searchParams.get("api-key")) return new Response("forbidden", { status: 403 });
   const want = (env.RELAY_TOKEN || "").trim();   // a secret piped in from PowerShell ends with a newline
-  if (!want || !(await sameText(token, want))) return new Response("forbidden", { status: 403 });
+  if (want && !(await sameText((request.headers.get("x-relay-token") || "").trim(), want))) {
+    return new Response("forbidden", { status: 403 });
+  }
   const stub = env.RELAY.get(env.RELAY.idFromName("apac-1"), { locationHint: "apac" });
   return stub.fetch(request);
 }
