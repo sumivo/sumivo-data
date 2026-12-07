@@ -1,13 +1,17 @@
-# Daily mandi price digest for the Sumivo Markets Telegram channel (shared with the NSE close).
-# The prices themselves are downloaded on a PC in India (scripts/mandi-daily.ps1; data.gov.in refuses GitHub's
-# servers), which also starts this workflow after its evening push. The schedule is the fallback: 21:07 IST for
-# today's prices, 09:07 IST for yesterday's if the evening post was missed. A run with nothing to post does nothing.
+# Mandi prices: download from data.gov.in every 3 hours and post the daily digest to the Sumivo Markets Telegram
+# channel (shared with the NSE close). api.data.gov.in refuses GitHub's servers, so the download goes through the
+# Cloudflare relay (cloudflare/worker.js, variable DATAGOV_RELAY, secret DATAGOV_RELAY_TOKEN). The 15:37 UTC run
+# (21:07 IST) posts today's prices, the 03:37 UTC run (09:07 IST) a missed day; the others only add prices.
+# The sumivo-cron Worker starts a run when GitHub drops the schedule. A run with nothing new does nothing.
 name: mandi
 on:
   schedule:
-    - cron: "37 15 * * *"
-    - cron: "37 3 * * *"
+    - cron: "37 */3 * * *"
   workflow_dispatch:
+    inputs:
+      days:
+        description: "Days back to re-fetch (30 or more to backfill)"
+        default: "3"
 
 permissions:
   contents: write
@@ -17,9 +21,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  digest:
+  mandi:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -27,6 +31,14 @@ jobs:
           python-version: "3.12"
       - name: Tests
         run: python -m unittest tests.test_mandi -v
+      - name: Download prices
+        # A failed download still lets the digest post from the prices already saved.
+        env:
+          DATAGOV_API_KEY: ${{ secrets.DATAGOV_API_KEY }}
+          DATAGOV_RELAY: ${{ vars.DATAGOV_RELAY }}
+          DATAGOV_RELAY_TOKEN: ${{ secrets.DATAGOV_RELAY_TOKEN }}
+          DAYS: ${{ inputs.days || '3' }}
+        run: python -m mandi.fetch --days "$DAYS" || echo "::warning::Mandi download failed; posting from saved prices"
       - name: Post to Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -34,11 +46,11 @@ jobs:
         run: python -m mandi.telegram
       - name: Save
         run: |
-          git add history/mandi/posted.json
+          git add history/mandi
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "sumivo-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "Mandi: digest posted"
+          git commit -q -m "Mandi: prices to $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M') IST"
           ok=0
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; sleep 5; done
           [ "$ok" = 1 ] || exit 1

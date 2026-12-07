@@ -2,7 +2,8 @@
 
     DATAGOV_API_KEY=... python -m pincode.fetch
 
-Run weekly on a PC in India (scripts/pincode-weekly.ps1): api.data.gov.in refuses GitHub's servers. The file is
+Run weekly by the `pincode` workflow through the Cloudflare relay (datagov.py; api.data.gov.in refuses GitHub's
+servers), or on a PC in India without DATAGOV_RELAY (scripts/pincode-weekly.ps1). The file is
 written byte-for-byte the same when the data has not changed, so git only sees real updates.
 """
 from __future__ import annotations

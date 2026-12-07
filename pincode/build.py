@@ -24,11 +24,11 @@ import shutil
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from datagov import request
 from ifsc.build import STATES, nice, slug
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +36,6 @@ PUB = ROOT / "public"
 OUT = PUB / "pincode"
 RECORDS = ROOT / "history" / "pincode" / "records.json.gz"
 RESOURCE = "5c2f62fe-5afa-4119-a499-fec9d604d5bd"
-API = f"https://api.data.gov.in/resource/{RESOURCE}"
 PAGE = 5000          # records per API call
 MIN_OFFICES = 100_000
 TYPES = {"HO": "Head Office", "SO": "Sub Office", "BO": "Branch Office", "PO": "Post Office"}
@@ -136,8 +135,7 @@ def fill_places(offices: list[dict], share: float = 0.8) -> dict:
 def download(key: str) -> tuple[list[dict], dict]:
     """All records of the resource, paged. Returns (records, info about the resource)."""
     def get(offset: int) -> dict:
-        q = urllib.parse.urlencode({"api-key": key, "format": "json", "offset": offset, "limit": PAGE})
-        req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "sumivo-data"})
+        req = request(RESOURCE, {"api-key": key, "format": "json", "offset": offset, "limit": PAGE})
         for attempt in range(6):
             try:
                 with urllib.request.urlopen(req, timeout=120) as r:

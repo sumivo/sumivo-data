@@ -1,0 +1,42 @@
+# Pincode: weekly refresh of India Post's post office directory from data.gov.in into history/pincode/records.json.gz.
+# api.data.gov.in refuses GitHub's servers, so the download goes through the Cloudflare relay (cloudflare/worker.js,
+# variable DATAGOV_RELAY, secret DATAGOV_RELAY_TOKEN). The daily `data` workflow builds the pages from the file.
+# The sumivo-cron Worker starts a run when GitHub drops the schedule.
+name: pincode
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pincode
+  cancel-in-progress: false
+
+jobs:
+  pincode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Download directory
+        env:
+          DATAGOV_API_KEY: ${{ secrets.DATAGOV_API_KEY }}
+          DATAGOV_RELAY: ${{ vars.DATAGOV_RELAY }}
+          DATAGOV_RELAY_TOKEN: ${{ secrets.DATAGOV_RELAY_TOKEN }}
+        run: python -m pincode.fetch
+      - name: Save
+        run: |
+          git add history/pincode
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "sumivo-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Pincode: weekly India Post directory refresh"
+          ok=0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; sleep 5; done
+          [ "$ok" = 1 ] || exit 1

@@ -1,0 +1,22 @@
+# Cloudflare Worker "sumivo-cron" (see worker.js). Secrets, set with `npx wrangler secret put NAME`:
+#   GITHUB_TOKEN  fine-grained token: sumivo/sumivo-data only, Actions read and write
+#   RELAY_TOKEN   shared with the GitHub secret DATAGOV_RELAY_TOKEN
+name = "sumivo-cron"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[triggers]
+crons = ["4,34 * * * *"]
+
+[observability]
+enabled = true
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "Relay"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Relay"]

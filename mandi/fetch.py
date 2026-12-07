@@ -2,7 +2,8 @@
 
     DATAGOV_API_KEY=... python -m mandi.fetch [--days 3]
 
-Run on a PC in India (scripts/mandi-daily.ps1): api.data.gov.in refuses GitHub's servers. For each of the last
+Run by the `mandi` workflow through the Cloudflare relay (datagov.py; api.data.gov.in refuses GitHub's servers),
+or on a PC in India without DATAGOV_RELAY (scripts/mandi-daily.ps1). For each of the last
 `--days` days it asks the historical resource ("Variety-wise Daily Market Prices", filtered by date), and it adds
 today's rows from the "Current Daily Price" resource, which fills during the day. A day file is rewritten only when
 its rows changed, byte-for-byte the same otherwise, so git sees real updates only.
@@ -17,12 +18,11 @@ import os
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 
+from datagov import request
 from mandi.build import DAYS, IST, load_day, pick, save_day
 
-API = "https://api.data.gov.in/resource/"
 CURRENT = "9ef84268-d588-465a-a308-a864a43d0070"     # Current Daily Price of Various Commodities from Various Markets
 HISTORY = "35985678-0d79-46b4-9ed6-6f13308a1d24"     # Variety-wise Daily Market Prices Data of Commodity
 PAGE = 2000          # larger pages often break off mid-download
@@ -30,8 +30,7 @@ PAGE = 2000          # larger pages often break off mid-download
 
 def download(key: str, resource: str, filters: dict | None = None) -> list[dict]:
     def get(offset: int) -> dict:
-        q = urllib.parse.urlencode({"api-key": key, "format": "json", "offset": offset, "limit": PAGE, **(filters or {})})
-        req = urllib.request.Request(f"{API}{resource}?{q}", headers={"User-Agent": "sumivo-data"})
+        req = request(resource, {"api-key": key, "format": "json", "offset": offset, "limit": PAGE, **(filters or {})})
         for attempt in range(6):
             try:
                 with urllib.request.urlopen(req, timeout=120) as r:
