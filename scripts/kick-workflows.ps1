@@ -4,6 +4,7 @@
 # are safe to run twice: `jobs` and `market` post only what is new, and `concurrency` keeps runs from overlapping.
 #   jobs    last run older than 3 h 10 min
 #   market  weekdays 13:00-16:45 UTC (18:30-22:15 IST), last run older than 80 min
+#   mandi   15:45-21:00 UTC (21:15 IST-02:30), no run yet since 15:30 UTC today (Telegram mandi digest)
 #   data    after 03:15 UTC, no run yet since 02:30 UTC today
 # Needs `gh` logged in for this Windows user. Log: %LOCALAPPDATA%\sumivo\kick-workflows.log
 $ErrorActionPreference = "Continue"
@@ -36,6 +37,10 @@ try {
     if ($weekday -and $minute -ge 780 -and $minute -le 1005) {
         $age = $now - (Get-LastStart "market.yml")
         if ($age.TotalMinutes -gt 80) { Start-Workflow "market.yml" ("last run {0:N0} min ago" -f $age.TotalMinutes) }
+    }
+
+    if ($minute -ge 945 -and $minute -le 1260) {
+        if ((Get-LastStart "mandi.yml") -lt $now.Date.AddMinutes(930)) { Start-Workflow "mandi.yml" "no digest run since 15:30 UTC" }
     }
 
     if ($minute -ge 195) {

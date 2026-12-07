@@ -1,6 +1,7 @@
 # Mandi price download, run by the Windows task "Sumivo mandi prices" on a PC in India (api.data.gov.in refuses
 # GitHub's servers). Fetches the last few days of AGMARKNET prices with the DATAGOV_API_KEY user environment variable
-# and commits and pushes history/mandi/days/ when anything changed. The daily `data` workflow builds the pages from it.
+# and commits and pushes history/mandi/days/ when anything changed. The daily `data` workflow builds the pages from it;
+# a push after 20:30 IST also starts the `mandi` workflow (Telegram digest).
 # The task starts at logon and every 3 hours while the PC is on; a run within 150 minutes of the last success exits.
 #   -Days N    days back to re-fetch (default 3; use 30 or more once to backfill)
 #   -NoPush    commit nothing, only write the files (testing)
@@ -40,6 +41,12 @@ try {
         git push -q origin HEAD:main 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "git push failed" }
         Write-Log "pushed"
+        # Evening: start the Telegram digest now instead of waiting for its 21:07 IST schedule.
+        $t = Get-Date
+        if ($t.Hour -gt 20 -or ($t.Hour -eq 20 -and $t.Minute -ge 30)) {
+            gh workflow run mandi.yml -R sumivo/sumivo-data --ref main 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) { Write-Log "started mandi digest" }
+        }
     } else { Write-Log "no change" }
     Set-Content -Path $stamp -Value (Get-Date -Format "yyyy-MM-dd HH:mm:ss")
 } catch {

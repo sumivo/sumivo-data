@@ -1,0 +1,44 @@
+# Daily mandi price digest for the Sumivo Markets Telegram channel (shared with the NSE close).
+# The prices themselves are downloaded on a PC in India (scripts/mandi-daily.ps1; data.gov.in refuses GitHub's
+# servers), which also starts this workflow after its evening push. The schedule is the fallback: 21:07 IST for
+# today's prices, 09:07 IST for yesterday's if the evening post was missed. A run with nothing to post does nothing.
+name: mandi
+on:
+  schedule:
+    - cron: "37 15 * * *"
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mandi
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest tests.test_mandi -v
+      - name: Post to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_MARKET_CHAT_ID: ${{ secrets.TELEGRAM_MARKET_CHAT_ID }}
+        run: python -m mandi.telegram
+      - name: Save
+        run: |
+          git add history/mandi/posted.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "sumivo-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Mandi: digest posted"
+          ok=0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; sleep 5; done
+          [ "$ok" = 1 ] || exit 1

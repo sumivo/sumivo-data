@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from mandi import build as mb
+from mandi import telegram as mt
 
 
 def row(state="Odisha", market="Baripada APMC", com="Onion", modal=2000, lo=None, hi=None, district="Mayurbhanja",
@@ -108,6 +109,35 @@ class Build(unittest.TestCase):
         d["2026-12-08"] = [row(modal=5000)]
         with mock.patch.object(mb, "MIN_DAY_ROWS", 2):
             self.assertEqual(mb.build(d)["meta"]["latest"], "2026-12-07")
+
+
+class Digest(unittest.TestCase):
+    def test_pick_day(self):
+        full = [row()] * mt.POST_MIN_ROWS
+        days = {"2026-12-06": full, "2026-12-07": full}
+        evening = dt.datetime(2026, 12, 7, 21, 0, tzinfo=mb.IST)
+        afternoon = dt.datetime(2026, 12, 7, 15, 0, tzinfo=mb.IST)
+        self.assertEqual(mt.pick_day(days, ["2026-12-06"], evening), "2026-12-07")
+        self.assertIsNone(mt.pick_day(days, ["2026-12-06"], afternoon))            # too early for today
+        self.assertEqual(mt.pick_day(days, [], afternoon), "2026-12-06")            # missed yesterday
+        self.assertIsNone(mt.pick_day(days, ["2026-12-06", "2026-12-07"], evening))
+        self.assertIsNone(mt.pick_day({"2026-12-07": [row()]}, [], evening))         # too few reports
+        self.assertIsNone(mt.pick_day({"2026-12-05": full}, [], evening))            # never older than yesterday
+
+    def test_render(self):
+        d = Build().days()
+        with mock.patch.object(mb, "MIN_DAY_ROWS", 1), mock.patch.object(mb, "CHANGE_MIN", 1):
+            meta = mb.build(d)["meta"]
+        text = mt.render(meta, 2)
+        self.assertIn("Mandi prices · Mon 7 Dec 2026", text)
+        self.assertIn("Onion: <b>₹14.6</b>", text)                                  # median 1460 per quintal
+        self.assertIn("utm_source=telegram", text)
+        self.assertNotIn("Tomato", text)                                             # last report 6 days old
+
+    def test_per_kg(self):
+        self.assertEqual(mt.per_kg(2682), "26.8")
+        self.assertEqual(mt.per_kg(1200), "12")
+        self.assertEqual(mt.per_kg(12500), "125")
 
 
 if __name__ == "__main__":
