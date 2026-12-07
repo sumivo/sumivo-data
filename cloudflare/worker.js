@@ -54,8 +54,9 @@ async function sameText(a, b) {
 async function relay(request, env) {
   const u = new URL(request.url);
   if (request.method !== "GET" || !PATH.test(u.pathname)) return new Response("not found", { status: 404 });
-  const token = request.headers.get("x-relay-token") || "";
-  if (!env.RELAY_TOKEN || !(await sameText(token, env.RELAY_TOKEN))) return new Response("forbidden", { status: 403 });
+  const token = (request.headers.get("x-relay-token") || "").trim();
+  const want = (env.RELAY_TOKEN || "").trim();   // a secret piped in from PowerShell ends with a newline
+  if (!want || !(await sameText(token, want))) return new Response("forbidden", { status: 403 });
   const stub = env.RELAY.get(env.RELAY.idFromName("apac-1"), { locationHint: "apac" });
   return stub.fetch(request);
 }
@@ -64,7 +65,7 @@ async function gh(env, path, init = {}) {
   const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
     ...init,
     headers: {
-      authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      authorization: `Bearer ${(env.GITHUB_TOKEN || "").trim()}`,
       accept: "application/vnd.github+json",
       "x-github-api-version": "2022-11-28",
       "user-agent": "sumivo-cron",
