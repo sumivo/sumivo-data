@@ -1,6 +1,54 @@
 {
  "items": [
   {
+   "id": "2c340505af3e",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "RCF: Recruitment of Various Posts",
+   "url": "https://ibpsreg.ibps.in/rcfvpjul26/",
+   "kind": "job",
+   "date": "2026-12-05",
+   "first_seen": "2026-12-08T14:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "dc43f187dd64",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "IPPB: Recruitment of Cyber Security Experts",
+   "url": "https://ibpsreg.ibps.in/ippbcsenov26/",
+   "kind": "job",
+   "date": "2026-12-05",
+   "first_seen": "2026-12-08T14:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "13811ae8c9cf",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "DPA: Recruitment of AEE and ATM",
+   "url": "https://ibpsreg.ibps.in/dpaaaesep26/",
+   "kind": "job",
+   "date": "2026-12-05",
+   "first_seen": "2026-12-08T14:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "ed46b2c53295",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "RBI: Recruitment for the Post of Officers",
+   "url": "https://ibpsreg.ibps.in/rbiocsgaug26/",
+   "kind": "job",
+   "date": "2026-12-04",
+   "first_seen": "2026-12-08T14:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "44605d89f472",
    "source": "ssc",
    "org": "Staff Selection Commission (SSC)",
@@ -12683,18 +12731,18 @@
   "ssc": {
    "ok": true,
    "items": 1006,
-   "checked": "2026-12-08T07:34+00:00"
+   "checked": "2026-12-08T14:34+00:00"
   },
   "ibps": {
    "ok": true,
-   "items": 8,
-   "checked": "2026-12-08T07:34+00:00"
+   "items": 12,
+   "checked": "2026-12-08T14:34+00:00"
   },
   "isro": {
    "ok": true,
    "items": 44,
-   "checked": "2026-12-08T07:34+00:00"
+   "checked": "2026-12-08T14:34+00:00"
   }
  },
- "updated": "2026-12-06T14:25+00:00"
+ "updated": "2026-12-08T14:34+00:00"
 }
