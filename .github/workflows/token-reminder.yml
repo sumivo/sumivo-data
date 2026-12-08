@@ -1,0 +1,74 @@
+# Renewal reminder for the GitHub token of the Cloudflare Worker sumivo-cron (it starts runs GitHub's schedule
+# skipped). From 14 days before TOKEN_EXPIRES it opens an issue assigned to the owner, with the renewal steps; GitHub
+# emails the assignee. A comment follows from 3 days before. After renewing, set TOKEN_EXPIRES to the new date.
+# Manual run with `test` = yes opens a test issue now (to check that the email arrives).
+name: token-reminder
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Open a test issue now (yes/no)"
+        default: "no"
+
+permissions:
+  issues: write
+
+env:
+  TOKEN_EXPIRES: "2027-12-08"
+  OWNER: Pritam-Patra
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open or update the reminder
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TEST: ${{ inputs.test || 'no' }}
+        run: |
+          days=$(( ( $(date -d "$TOKEN_EXPIRES" +%s) - $(date -d "$(date -u +%F)" +%s) ) / 86400 ))
+          echo "token expires $TOKEN_EXPIRES, in $days days"
+          title="Renew the sumivo-cron GitHub token (expires $TOKEN_EXPIRES)"
+          if [ "$TEST" = "yes" ]; then title="[Test] $title"; elif [ "$days" -gt 14 ]; then exit 0; fi
+          cat > body.md <<EOF
+          @$OWNER The GitHub token used by the Cloudflare Worker **sumivo-cron** expires on **$TOKEN_EXPIRES** ($days days).
+          Without it, runs that GitHub's schedule skips (job alerts, NSE close, mandi digest, data publish, pincode) are no
+          longer restarted, and Telegram posts may be missed. Everything else keeps working.
+
+          ### Renew (about 3 minutes)
+          1. Open https://github.com/settings/personal-access-tokens/new and fill in:
+             - **Token name:** \`sumivo-cron restarts\` (if the name is taken, add the year, or delete the old token first)
+             - **Description:** \`Cloudflare Worker sumivo-cron: starts sumivo-data workflow runs that GitHub's schedule skipped. Actions read/write on sumivo-data only.\`
+             - **Resource owner:** \`sumivo\` (not your personal account)
+             - **Expiration:** Custom, 1 year ahead
+             - **Repository access:** Only select repositories -> \`sumivo-data\`
+             - **Repository permissions:** Actions -> **Read and write** (leave everything else)
+             - Click **Generate token** and copy it.
+          2. On the PC, in PowerShell:
+             \`\`\`powershell
+             cd "D:\Claude\Fully Automated tools\sumivo-data\cloudflare"
+             npx wrangler secret put GITHUB_TOKEN
+             \`\`\`
+             Paste the token when asked; it should say "Success! Uploaded secret GITHUB_TOKEN".
+             (If wrangler asks you to log in, run \`npx wrangler login\` first; the Worker is on the Cloudflare account mystuff008.)
+          3. Change \`TOKEN_EXPIRES\` in \`.github/workflows/token-reminder.yml\` to the new expiry date (YYYY-MM-DD)
+             and commit (the GitHub web editor is fine).
+          4. Optional: delete the old token at https://github.com/settings/personal-access-tokens
+          5. Close this issue.
+
+          ### Check it works
+          Cloudflare dashboard -> Workers & Pages -> sumivo-cron -> Logs: within 30 minutes there should be no
+          "GitHub GET ... 401" errors. Or ask Claude: "check the sumivo-cron Worker logs".
+          EOF
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -z "$num" ]; then
+            gh issue create --title "$title" --body-file body.md --assignee "$OWNER"
+          elif [ "$days" -le 3 ] && ! gh issue view "$num" --json comments -q '.comments[].body' | grep -q "3-day reminder"; then
+            gh issue comment "$num" --body "@$OWNER 3-day reminder: the sumivo-cron token expires on $TOKEN_EXPIRES. Steps are above."
+          else
+            echo "reminder #$num already open"
+          fi
