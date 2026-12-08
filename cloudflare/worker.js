@@ -120,14 +120,43 @@ export async function kick(env, nowMs = Date.now()) {
     await rule("market.yml", (t) => ageMin(t) > 80 && `last run ${ageMin(t)} min ago`);
   }
   if (minute >= 195) await rule("data.yml", (t) => t < today + 150 * 60000 && "no run since 02:30 UTC");
+  if (weekday && minute >= 705 && minute <= 960) {
+    await rule("bullion.yml", (t) => t < today + 690 * 60000 && "no run since 11:30 UTC (IBJA closing rates)");
+  }
   await rule("pincode.yml", (t) => ageMin(t) > 7 * 1440 + 120 && `last run ${ageMin(t)} min ago`);
   if (errors.length) throw new Error(errors.join("; "));
 }
 
+// 3. IBJA's public rates page (gold and silver), which does not answer from this side of some networks:
+//    GET /ibja returns https://www.ibjarates.com/ as is, cached 15 minutes. Nothing else on that site passes.
+async function ibja(request, ctx) {
+  if (request.method !== "GET") return new Response("not found", { status: 404 });
+  const cache = caches.default;
+  const key = new Request("https://sumivo-cron.internal/ibja");
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const r = await fetch("https://www.ibjarates.com/", { headers: { "user-agent": "Mozilla/5.0 (compatible; sumivo-data/1.0)" } });
+  const body = await r.text();
+  const res = new Response(body, {
+    status: r.status,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=900" },
+  });
+  if (r.ok) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const u = new URL(request.url);
     if (u.pathname.startsWith("/datagov/")) return relay(request, env);
+    if (u.pathname === "/ibja") return ibja(request, ctx);
+    if (request.method === "GET" && /^\/ibja\/UploadedFiles\/30DaysPdf\/[\w .%-]+\.pdf$/i.test(u.pathname)) {
+      // IBJA's "Previous 30 Days" PDF linked from the page (backfill only).
+      const r = await fetch("https://www.ibjarates.com" + u.pathname.slice(5), {
+        headers: { "user-agent": "Mozilla/5.0 (compatible; sumivo-data/1.0)" },
+      });
+      return new Response(r.body, { status: r.status, headers: { "content-type": "application/pdf" } });
+    }
     return new Response("sumivo-cron\n", { headers: { "content-type": "text/plain" } });
   },
   async scheduled(event, env, ctx) {

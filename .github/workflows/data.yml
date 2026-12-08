@@ -4,6 +4,7 @@
 #   or when ifsc/ code changes. If the rebuild fails, the cached previous copy is published instead.
 # - Pincode: India Post's post office directory (data.gov.in), from the weekly records file in history/pincode/.
 # - Jobs: government job and exam notices, from history/jobs/state.json (kept up to date by jobs.yml).
+# - Bullion: IBJA gold and silver rates, from history/bullion/days/ (saved by bullion.yml, which also starts this run).
 # - Market: daily NSE close digest, from history/market/days/ (saved by market.yml, which also starts this run).
 name: data
 on:
@@ -69,6 +70,9 @@ jobs:
         # From history/mandi/days/, downloaded every few hours from a PC in India (data.gov.in refuses GitHub's
         # servers; see scripts/mandi-daily.ps1). Never blocks the other datasets.
         run: python -m mandi.build --publish || echo "::warning::Mandi build failed; skipping mandi"
+      - name: Publish gold and silver rates
+        # From history/bullion/days/, saved by the `bullion` workflow (IBJA rates). Never blocks the other datasets.
+        run: python -m bullion.build --publish || echo "::warning::Bullion build failed; skipping bullion"
       - name: Site files
         run: cp -r site/. public/
       - name: Commit new month-end history

@@ -1,0 +1,60 @@
+# Gold and silver: save IBJA's opening and closing rates (ibjarates.com, read through the sumivo-cron Worker), post
+# the closing rates to the Sumivo Markets Telegram channel, commit history/bullion/, then start `data` to publish.
+# IBJA uploads the opening rates about 12:05 IST and the closing rates about 17:05 IST on business days. Runs at
+# 12:37 and 17:37 IST, plus 19:22 IST as a retry; the sumivo-cron Worker starts one when GitHub drops the schedule.
+# A run with nothing new does nothing. Manual input `backfill` also saves the days in IBJA's 30-day PDF.
+name: bullion
+on:
+  schedule:
+    - cron: "7 7 * * 1-5"
+    - cron: "7 12 * * 1-5"
+    - cron: "52 13 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Also save the days in IBJA's 30-day PDF (yes/no)"
+        default: "no"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: bullion
+  cancel-in-progress: false
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest tests.test_bullion -v
+      - name: Fetch rates
+        env:
+          DATAGOV_RELAY: ${{ vars.DATAGOV_RELAY || 'https://sumivo-cron.mystuff008.workers.dev' }}
+          BACKFILL: ${{ inputs.backfill || 'no' }}
+        run: |
+          if [ "$BACKFILL" = "yes" ]; then pip install -q pypdf; python -m bullion.build --backfill; else python -m bullion.build; fi
+      - name: Post to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_MARKET_CHAT_ID: ${{ secrets.TELEGRAM_MARKET_CHAT_ID }}
+        run: python -m bullion.telegram
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add history/bullion
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "sumivo-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Bullion: IBJA rates to $(ls history/bullion/days | tail -1 | cut -c1-10)"
+          ok=0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; sleep 5; done
+          [ "$ok" = 1 ] || exit 1
+          gh workflow run data.yml --ref main
