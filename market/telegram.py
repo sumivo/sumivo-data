@@ -4,6 +4,7 @@
     python -m market.telegram --dry-run  # print the message
     python -m market.telegram --check    # confirm the bot can post in the channel; posts nothing
     python -m market.telegram --welcome  # post and pin the channel's welcome message (by hand, once)
+    python -m market.telegram --profile  # set the channel's name, description and photo (by hand)
 
 Posts the newest saved day if it is not posted yet and is at most FRESH_DAYS old, then marks it posted. Without a
 token or channel it does nothing and exits 0.
@@ -16,6 +17,9 @@ import html
 import json
 import os
 import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
 
 from jobs.telegram import api, check, send
 from market.build import DAYS, IST, complete, save_day
@@ -90,14 +94,53 @@ def render(d: dict) -> str:
 
 WELCOME = (
     "👋 <b>Welcome to Sumivo Markets</b>\n\n"
-    "Every trading day, after NSE publishes its closing data (about 7 pm IST):\n"
-    "📊 Nifty 50, Bank, Next 50, Midcap, Smallcap and India VIX\n"
-    "🟢🔴 Best and worst sectors\n"
-    "📈 Market breadth and 52-week highs and lows\n"
-    "▲▼ Biggest moves in the Nifty 50\n\n"
+    "Daily numbers on stocks, gold and farm prices in India:\n\n"
+    "📊 <b>NSE close</b> (trading days, about 7 pm IST): Nifty 50, Bank, Next 50, Midcap, Smallcap, India VIX, "
+    "sectors, breadth, 52-week highs and lows, biggest Nifty 50 moves\n"
+    "🪙 <b>Gold and silver</b> (business days, about 5:40 pm IST): IBJA closing rates for 24K, 22K and 18K gold "
+    "and silver, with the day's change\n"
+    "🌾 <b>Mandi prices</b> (daily, about 9 pm IST): typical wholesale prices of 20 staples and the week's "
+    "biggest moves\n\n"
     "Facts and numbers only: no tips, no buy or sell calls. Not investment advice.\n\n"
-    f"Full tables: <a href=\"{SITE}\">sumivo.dpdns.org/markets</a>"
+    f"Charts and full tables: <a href=\"{SITE}\">sumivo.dpdns.org/markets</a>"
 )
+TITLE = "Sumivo Markets: Stocks, Gold & Mandi"
+DESCRIPTION = ("Daily data, no tips: NSE close (7 pm IST), IBJA gold & silver rates (5:40 pm), mandi prices (9 pm). "
+               "Charts: sumivo.dpdns.org/markets · Information only, not investment advice.")
+PHOTO = Path(__file__).resolve().parent.parent / "brand" / "sumivo-markets-telegram-640.png"
+
+
+def set_photo(token: str, chat: str, path: Path) -> None:
+    """setChatPhoto needs a multipart upload."""
+    boundary = "sumivo" + os.urandom(8).hex()
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat}\r\n"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"{path.name}\"\r\n"
+            f"Content-Type: image/png\r\n\r\n").encode() + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/setChatPhoto", data=body,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            res = json.load(r)
+    except urllib.error.HTTPError as e:
+        res = json.load(e)
+    if not res.get("ok"):
+        raise RuntimeError(f"Telegram setChatPhoto: {res.get('description')}")
+
+
+def profile(token: str, chat: str) -> int:
+    """Set the channel's name, description and photo (one-off, by hand). Needs the bot's 'Change channel info'."""
+    try:
+        ch = api(token, "getChat", chat_id=chat)
+        if ch.get("title") != TITLE:
+            api(token, "setChatTitle", chat_id=chat, title=TITLE)
+        if ch.get("description") != DESCRIPTION:
+            api(token, "setChatDescription", chat_id=chat, description=DESCRIPTION)
+        set_photo(token, chat, PHOTO)
+    except Exception as e:  # noqa: BLE001
+        print(f"::error::{e} (the bot needs the admin right 'Change channel info')")
+        return 1
+    print(f"title, description and photo set: {TITLE}")
+    return 0
 
 
 def latest() -> dict | None:
@@ -110,14 +153,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--welcome", action="store_true")
+    ap.add_argument("--profile", action="store_true", help="set the channel's name, description and photo")
     a = ap.parse_args(argv)
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_MARKET_CHAT_ID", "")
-    if a.check or a.welcome:
+    if a.check or a.welcome or a.profile:
         if not token or not chat:
             print("::error::TELEGRAM_BOT_TOKEN / TELEGRAM_MARKET_CHAT_ID not set")
             return 1
         if a.check:
             return check(token, chat)
+        if a.profile:
+            return profile(token, chat)
         try:
             msg = api(token, "sendMessage", chat_id=chat, text=WELCOME, parse_mode="HTML",
                       disable_web_page_preview="true")

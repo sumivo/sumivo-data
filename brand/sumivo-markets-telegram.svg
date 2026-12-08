@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#3730A3"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.47" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset=".55" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+  </defs>
+  <rect width="640" height="640" fill="url(#bg)"/>
+  <rect width="640" height="640" fill="url(#glow)"/>
+  <circle cx="320" cy="270" r="138" fill="#fff"/>
+  <!-- chart icon: axes, rising line with arrow (stocks, mandi prices) -->
+  <g fill="none" stroke="#4338CA" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M246 204 V336 H398"/>
+    <path d="M268 306 L306 266 L334 288 L384 230"/>
+    <path d="M356 228 H386 V258"/>
+  </g>
+  <circle cx="306" cy="266" r="11" fill="#06B6D4"/>
+  <!-- gold coin with rupee sign (gold and silver rates) -->
+  <circle cx="428" cy="372" r="62" fill="#3730A3"/>
+  <circle cx="428" cy="372" r="54" fill="url(#gold)"/>
+  <circle cx="428" cy="372" r="42" fill="none" stroke="#FEF3C7" stroke-opacity=".75" stroke-width="4"/>
+  <text x="428" y="394" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="62" fill="#78350F">₹</text>
+  <text x="320" y="508" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="66" fill="#fff" letter-spacing="1">MARKETS</text>
+  <text x="320" y="556" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="24" fill="#A5F3FC" letter-spacing="5">STOCKS · GOLD · MANDI</text>
+</svg>

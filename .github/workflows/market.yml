@@ -16,9 +16,9 @@ on:
         type: number
         default: 0
       telegram_only:
-        description: "Telegram only: 'check' posts nothing; 'welcome' posts and pins the welcome"
+        description: "Telegram only: 'check' posts nothing; 'welcome' posts and pins the welcome; 'profile' sets name, description, photo"
         type: choice
-        options: [none, check, welcome]
+        options: [none, check, welcome, profile]
         default: none
 
 permissions:
@@ -41,22 +41,22 @@ jobs:
       - name: Tests
         run: python -m unittest tests.test_market -v
       - name: Telegram only
-        if: ${{ inputs.telegram_only == 'check' || inputs.telegram_only == 'welcome' }}
+        if: ${{ inputs.telegram_only == 'check' || inputs.telegram_only == 'welcome' || inputs.telegram_only == 'profile' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_MARKET_CHAT_ID: ${{ secrets.TELEGRAM_MARKET_CHAT_ID }}
         run: python -m market.telegram --${{ inputs.telegram_only }}
       - name: Fetch the close
-        if: ${{ inputs.telegram_only != 'check' && inputs.telegram_only != 'welcome' }}
+        if: ${{ inputs.telegram_only != 'check' && inputs.telegram_only != 'welcome' && inputs.telegram_only != 'profile' }}
         run: python -m market.build --backfill ${{ inputs.backfill || 0 }}
       - name: Post to Telegram
-        if: ${{ inputs.telegram_only != 'check' && inputs.telegram_only != 'welcome' }}
+        if: ${{ inputs.telegram_only != 'check' && inputs.telegram_only != 'welcome' && inputs.telegram_only != 'profile' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_MARKET_CHAT_ID: ${{ secrets.TELEGRAM_MARKET_CHAT_ID }}
         run: python -m market.telegram
       - name: Save and publish
-        if: ${{ inputs.telegram_only != 'check' && inputs.telegram_only != 'welcome' }}
+        if: ${{ inputs.telegram_only != 'check' && inputs.telegram_only != 'welcome' && inputs.telegram_only != 'profile' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
