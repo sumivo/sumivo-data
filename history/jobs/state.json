@@ -12683,18 +12683,17 @@
   "ssc": {
    "ok": true,
    "items": 1006,
-   "checked": "2026-12-07T21:30+00:00"
+   "checked": "2026-12-08T07:34+00:00"
   },
   "ibps": {
-   "ok": false,
-   "error": "IBPS: no open registrations found (page layout changed?)",
-   "checked": "2026-12-07T21:30+00:00",
-   "last_ok": "2026-12-07T14:42+00:00"
+   "ok": true,
+   "items": 8,
+   "checked": "2026-12-08T07:34+00:00"
   },
   "isro": {
    "ok": true,
    "items": 44,
-   "checked": "2026-12-07T21:30+00:00"
+   "checked": "2026-12-08T07:34+00:00"
   }
  },
  "updated": "2026-12-06T14:25+00:00"
