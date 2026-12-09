@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "5206337aea13",
+   "source": "ssc",
+   "org": "Staff Selection Commission (SSC)",
+   "title": "Junior Engineer Examination, 2026: Uploading of Tentative Answer Keys along with Candidates’ Response Sheet(s) of Paper-I (Telecommunication)",
+   "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/JE_Telecommunication_tentative_answer%20key_09122026.pdf",
+   "kind": "answer-key",
+   "date": "2026-12-09",
+   "first_seen": "2026-12-09T14:04+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "2c340505af3e",
    "source": "ibps",
    "org": "Institute of Banking Personnel Selection (IBPS)",
@@ -12730,19 +12742,19 @@
  "health": {
   "ssc": {
    "ok": true,
-   "items": 1006,
-   "checked": "2026-12-08T14:34+00:00"
+   "items": 1007,
+   "checked": "2026-12-09T14:04+00:00"
   },
   "ibps": {
    "ok": true,
    "items": 12,
-   "checked": "2026-12-08T14:34+00:00"
+   "checked": "2026-12-09T14:04+00:00"
   },
   "isro": {
    "ok": true,
    "items": 44,
-   "checked": "2026-12-08T14:34+00:00"
+   "checked": "2026-12-09T14:04+00:00"
   }
  },
- "updated": "2026-12-08T14:34+00:00"
+ "updated": "2026-12-09T14:04+00:00"
 }
