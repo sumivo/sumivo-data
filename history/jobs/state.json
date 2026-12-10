@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "7b8254f4be24",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No. ISRO:ICRB:03(EMC):2026 dated 27-08-2026: Schedule of Interview for the post of Scientist Engineer 'SC' Computer Science",
+   "url": "https://www.isro.gov.in/ICRB_Recruitment13.html",
+   "kind": "notice",
+   "date": "2026-08-27",
+   "first_seen": "2026-12-10T09:32+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "5206337aea13",
    "source": "ssc",
    "org": "Staff Selection Commission (SSC)",
@@ -12743,18 +12755,18 @@
   "ssc": {
    "ok": true,
    "items": 1007,
-   "checked": "2026-12-09T14:04+00:00"
+   "checked": "2026-12-10T09:32+00:00"
   },
   "ibps": {
    "ok": true,
    "items": 12,
-   "checked": "2026-12-09T14:04+00:00"
+   "checked": "2026-12-10T09:32+00:00"
   },
   "isro": {
    "ok": true,
-   "items": 44,
-   "checked": "2026-12-09T14:04+00:00"
+   "items": 42,
+   "checked": "2026-12-10T09:32+00:00"
   }
  },
- "updated": "2026-12-09T14:04+00:00"
+ "updated": "2026-12-10T09:32+00:00"
 }
