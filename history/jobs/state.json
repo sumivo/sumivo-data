@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "34b5e137b437",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No. ISRO:ICRB:03(EMC):2026 dated 27-08-2026: Schedule of Interview for the post of Scientist Engineer 'SC' Mechanical",
+   "url": "https://www.isro.gov.in/ICRB_Recruitment13.html",
+   "kind": "notice",
+   "date": "2026-08-27",
+   "first_seen": "2026-12-10T16:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "7b8254f4be24",
    "source": "isro",
    "org": "Indian Space Research Organisation (ISRO)",
@@ -12755,18 +12767,18 @@
   "ssc": {
    "ok": true,
    "items": 1007,
-   "checked": "2026-12-10T09:32+00:00"
+   "checked": "2026-12-10T16:34+00:00"
   },
   "ibps": {
    "ok": true,
    "items": 12,
-   "checked": "2026-12-10T09:32+00:00"
+   "checked": "2026-12-10T16:34+00:00"
   },
   "isro": {
    "ok": true,
-   "items": 42,
-   "checked": "2026-12-10T09:32+00:00"
+   "items": 43,
+   "checked": "2026-12-10T16:34+00:00"
   }
  },
- "updated": "2026-12-10T09:32+00:00"
+ "updated": "2026-12-10T16:34+00:00"
 }
