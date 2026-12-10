@@ -12767,17 +12767,18 @@
   "ssc": {
    "ok": true,
    "items": 1007,
-   "checked": "2026-12-10T16:34+00:00"
+   "checked": "2026-12-10T23:34+00:00"
   },
   "ibps": {
-   "ok": true,
-   "items": 12,
-   "checked": "2026-12-10T16:34+00:00"
+   "ok": false,
+   "error": "https://www.ibps.in/: <urlopen error [SSL: UNEXPECTED_MESSAGE] unexpected message (_ssl.c:1011)>",
+   "checked": "2026-12-10T23:34+00:00",
+   "last_ok": "2026-12-10T16:34+00:00"
   },
   "isro": {
    "ok": true,
    "items": 43,
-   "checked": "2026-12-10T16:34+00:00"
+   "checked": "2026-12-10T23:34+00:00"
   }
  },
  "updated": "2026-12-10T16:34+00:00"
