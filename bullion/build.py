@@ -103,8 +103,10 @@ def parse_today(page: str, today: dt.date) -> dict[str, dict]:
         if len(cells) < 2:
             continue
         head = cells[0].lower()
+        if "platinum" in head or "palladium" in head:
+            continue        # IBJA added a "Platinum 999" row on 11 Dec 2026: it must not overwrite gold 999
         key = "silver" if "silver" in head else next((k for k in KEYS[:5] if k in head), None)
-        if not key:
+        if not key or key in am or key in pm:
             continue
         a = num(cells[1]) if len(cells) > 1 else None
         p = num(cells[2]) if len(cells) > 2 else None

@@ -21,7 +21,7 @@ from jobs.telegram import send
 POSTED = DAYS.parent / "posted.json"
 FRESH_DAYS = 2
 KEEP = 90
-SITE = "https://sumivo.dpdns.org/markets/"   # /gold-rate/ once the site page is live
+SITE = "https://sumivo.dpdns.org/gold-rate/"
 TAG = "?utm_source=telegram&utm_medium=channel"
 SHOW = ["999", "916", "750"]      # 24K, 22K, 18K
 

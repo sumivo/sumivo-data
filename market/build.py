@@ -52,9 +52,14 @@ class NotFound(Exception):
     pass
 
 
+class Forbidden(RuntimeError):
+    """Every try got HTTP 403. NSE answers 403 (not 404) for some files that are not out yet."""
+
+
 def fetch(url: str, tries: int = 3, timeout: int = 40) -> bytes:
     """GET with retries. A 404 raises NotFound at once (file not published, or not a trading day)."""
     last = None
+    codes = []
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
@@ -63,10 +68,13 @@ def fetch(url: str, tries: int = 3, timeout: int = 40) -> bytes:
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 raise NotFound(url) from e
+            codes.append(e.code)
             last = e
         except Exception as e:  # noqa: BLE001 - network hiccup, NSE resets connections now and then
             last = e
         time.sleep(3 * (i + 1))
+    if len(codes) == tries and set(codes) == {403}:
+        raise Forbidden(f"{url}: {last}")
     raise RuntimeError(f"{url}: {last}")
 
 
@@ -236,6 +244,14 @@ def build_day(day: dt.date) -> dict | None:
         idx = fetch(f"{NSE}/content/indices/ind_close_all_{day:%d%m%Y}.csv")
     except NotFound:
         return None
+    except Forbidden:
+        now = dt.datetime.now(IST)
+        if day == now.date() and now.hour < 21:
+            # Before the evening NSE may answer 403 for today's file: wait for a later run. After 9 pm a 403
+            # is a real block and fails the run.
+            print(f"{day}: index file not out yet (HTTP 403)")
+            return None
+        raise
     try:
         bhav = fetch(f"{NSE}/products/content/sec_bhavdata_full_{day:%d%m%Y}.csv")
     except NotFound:

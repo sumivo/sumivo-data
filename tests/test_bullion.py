@@ -53,6 +53,19 @@ class Parse(unittest.TestCase):
         self.assertEqual(d["2026-12-08"]["am"], {"999": 129000, "916": 118163, "silver": 158000})
         self.assertEqual(d["2026-12-08"]["pm"], {"999": 129500})
 
+    def test_today_table_platinum_row_ignored(self):
+        # IBJA's table as of 11 Dec 2026: a "Platinum 999" row after silver must not replace gold 999.
+        page = PAGE.replace(
+            '<tr><td><span>Rates will be uploaded soon</span></td></tr>',
+            "<tr><th>Purity</th><th>AM</th><th>PM</th></tr>"
+            "<tr><td>Gold 999</td><td>125145</td><td>127241</td></tr>"
+            "<tr><td>Gold 995</td><td>124644</td><td>126732</td></tr>"
+            "<tr><td>Silver 999</td><td>148788</td><td>152967</td></tr>"
+            "<tr><td>Platinum 999</td><td>45775</td><td>47305</td></tr>")
+        d = bb.parse(page, dt.date(2026, 12, 11))
+        self.assertEqual(d["2026-12-11"]["am"], {"999": 125145, "995": 124644, "silver": 148788})
+        self.assertEqual(d["2026-12-11"]["pm"], {"999": 127241, "995": 126732, "silver": 152967})
+
     def test_out_of_range_value_dropped(self):
         self.assertEqual(bb.checked({"999": 12895, "silver": 157533}), {"silver": 157533})
 
