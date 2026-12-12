@@ -38,7 +38,7 @@ jobs:
         id: ifsc
         # Unauthenticated: the razorpay org's IP allow list rejects tokens. Empty tag = lookup failed.
         run: |
-          tag=$(curl -fsS https://api.github.com/repos/razorpay/ifsc/releases/latest | python -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])' || true)
+          tag=$(curl -fsS --retry 3 https://api.github.com/repos/razorpay/ifsc/releases/latest | python -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])' || true)
           [[ "$tag" =~ ^v[0-9][0-9.]*$ ]] || tag=""
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Restore IFSC build
@@ -86,8 +86,24 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
-      - id: deploy
+      # GitHub Pages fails now and then on its side ("Deployment failed, try again later", artifact not found yet):
+      # wait and deploy the same artifact again, up to 3 tries. Only the last try can fail the run.
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retrying the deploy
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 90
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before the last deploy try
+        if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        run: sleep 240
+      - id: deploy3
+        if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}

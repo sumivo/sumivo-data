@@ -7,6 +7,7 @@
 //      market   weekdays 13:00-16:45 UTC, last run older than 80 min
 //      data     after 03:15 UTC, no run since 02:30 UTC today
 //      pincode  last run older than 7 days 2 h
+//    Any of them whose latest run failed is also started again once (not after two failures in a row).
 //    Secret GITHUB_TOKEN: fine-grained token, repository sumivo/sumivo-data only, "Actions: read and write".
 //
 // 2. Relay for api.data.gov.in, which refuses GitHub's servers: GET /datagov/resource/<id>?... is fetched by a
@@ -85,10 +86,19 @@ async function gh(env, path, init = {}) {
   return r.status === 204 ? null : r.json();
 }
 
-async function lastStart(env, wf) {
-  const d = await gh(env, `/actions/workflows/${wf}/runs?per_page=1`);
-  const run = d.workflow_runs && d.workflow_runs[0];
-  return run ? Date.parse(run.created_at) : 0;
+async function lastRuns(env, wf) {
+  const d = await gh(env, `/actions/workflows/${wf}/runs?per_page=2`);
+  return d.workflow_runs || [];
+}
+
+// A run that failed on GitHub's side (Pages "try again later", artifact errors, runner loss) is started again once,
+// 20 min or more after it began. Two failures in a row are left alone, so a real bug cannot loop.
+function retryDue(runs, nowMs) {
+  const [a, b] = runs;
+  if (!a || a.status !== "completed" || a.conclusion !== "failure") return "";
+  if (b && b.conclusion === "failure") return "";
+  const age = Math.round((nowMs - Date.parse(a.created_at)) / 60000);
+  return age >= 20 && age <= 600 ? `last run failed ${age} min ago, retrying once` : "";
 }
 
 async function start(env, wf, why) {
@@ -105,8 +115,9 @@ export async function kick(env, nowMs = Date.now()) {
   const errors = [];
   const rule = async (wf, due) => {
     try {
-      const t = await lastStart(env, wf);
-      const why = due(t);
+      const runs = await lastRuns(env, wf);
+      const t = runs[0] ? Date.parse(runs[0].created_at) : 0;
+      const why = due(t) || retryDue(runs, nowMs);
       if (why) await start(env, wf, why);
     } catch (e) {
       errors.push(`${wf}: ${e.message}`);
