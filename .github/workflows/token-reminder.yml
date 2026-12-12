@@ -1,6 +1,7 @@
 # Renewal reminder for the GitHub token of the Cloudflare Worker sumivo-cron (it starts runs GitHub's schedule
 # skipped). From 14 days before TOKEN_EXPIRES it opens an issue assigned to the owner, with the renewal steps; GitHub
-# emails the assignee. A comment follows from 3 days before. After renewing, set TOKEN_EXPIRES to the new date.
+# emails the assignee. A comment follows from 3 days before. After renewing, set TOKEN_EXPIRES to the new date
+# ("never" = no expiry, the workflow does nothing).
 # Manual run with `test` = yes opens a test issue now (to check that the email arrives).
 name: token-reminder
 on:
@@ -16,7 +17,7 @@ permissions:
   issues: write
 
 env:
-  TOKEN_EXPIRES: "2027-12-08"
+  TOKEN_EXPIRES: "never"  # regenerated 12 Dec 2026 without expiry; set a YYYY-MM-DD date if a new token gets one
   OWNER: Pritam-Patra
 
 jobs:
@@ -30,6 +31,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TEST: ${{ inputs.test || 'no' }}
         run: |
+          if [ "$TOKEN_EXPIRES" = "never" ]; then echo "token has no expiry: nothing to remind"; exit 0; fi
           days=$(( ( $(date -d "$TOKEN_EXPIRES" +%s) - $(date -d "$(date -u +%F)" +%s) ) / 86400 ))
           echo "token expires $TOKEN_EXPIRES, in $days days"
           title="Renew the sumivo-cron GitHub token (expires $TOKEN_EXPIRES)"
