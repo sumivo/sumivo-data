@@ -17,7 +17,7 @@ permissions:
   issues: write
 
 env:
-  TOKEN_EXPIRES: "never"  # regenerated 12 Dec 2026 without expiry; set a YYYY-MM-DD date if a new token gets one
+  TOKEN_EXPIRES: "2027-12-09"  # token "sumivo-cron restarts" (GitHub shows Thu, Dec 9 2027); "never" if one has no expiry
   OWNER: Pritam-Patra
 
 jobs:
