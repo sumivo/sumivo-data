@@ -12767,17 +12767,18 @@
   "ssc": {
    "ok": true,
    "items": 1007,
-   "checked": "2026-12-14T04:34+00:00"
+   "checked": "2026-12-14T08:04+00:00"
   },
   "ibps": {
-   "ok": true,
-   "items": 7,
-   "checked": "2026-12-14T04:34+00:00"
+   "ok": false,
+   "error": "https://www.ibps.in/: <urlopen error [Errno 104] Connection reset by peer>",
+   "checked": "2026-12-14T08:04+00:00",
+   "last_ok": "2026-12-14T04:34+00:00"
   },
   "isro": {
    "ok": true,
    "items": 43,
-   "checked": "2026-12-14T04:34+00:00"
+   "checked": "2026-12-14T08:04+00:00"
   }
  },
  "updated": "2026-12-10T16:34+00:00"
