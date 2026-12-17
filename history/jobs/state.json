@@ -1,6 +1,90 @@
 {
  "items": [
   {
+   "id": "f3c165205562",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "CRNSSBL: Recruitment of Junior Officers (Clerical Grade)",
+   "url": "https://ibpsreg.ibps.in/crnssbloct26/",
+   "kind": "job",
+   "date": "2026-12-12",
+   "first_seen": "2026-12-17T12:56+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "f73663095d75",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "NSEL: Direct Recruitment of Various Posts",
+   "url": "https://ibpsreg.ibps.in/nseclnove26/",
+   "kind": "job",
+   "date": "2026-12-09",
+   "first_seen": "2026-12-17T12:56+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "f3e7d4c19f11",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No : A.26011/1/2025-I (Vol.II) dated 16.12.2026-Extension of last date of vacancy notification inviting applicationsfor filling up of Group-A and Group-B posts in Department of Space Secretariat, Bengaluru on deputation basis",
+   "url": "https://www.isro.gov.in/DOSRecruitment10.html",
+   "kind": "notice",
+   "date": "2026-12-16",
+   "first_seen": "2026-12-17T12:56+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "a0214d192fba",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No. ISRO:ICRB:03(EMC):2026 dated 27-08-2026: Documents to be submitted by the candidates shortlisted for attending the interview for Computer Science",
+   "url": "https://www.isro.gov.in/ICRB_Recruitment13.html",
+   "kind": "result",
+   "date": "2026-08-27",
+   "first_seen": "2026-12-17T12:56+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "dcfd992c0375",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Computer Based Test (CBT) for recruitment of Technician B, HVD-A, LVD-A and SCD-A against the advertisement No. URSC:04:2026 dated 24.10.2026 is scheduled on 31st December 2026 (Thursday).",
+   "url": "https://www.isro.gov.in/URSCRecruitment13.html",
+   "kind": "notice",
+   "date": "2026-10-24",
+   "first_seen": "2026-12-17T12:56+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "df0b8579eca4",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No. NESAC/RMT-TEMP/WI-03/2026 Dated: 15.12.2026: Recruitment to the temporary positions of Project Scientist-C, Research Scientist, Junior Research Fellow, Project Assocaite-II and Project Associate-I.",
+   "url": "https://www.isro.gov.in/NESACRecruitment25.html",
+   "kind": "job",
+   "date": "2026-12-15",
+   "first_seen": "2026-12-17T12:56+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "ee7741f36f63",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No. ISRO:ICRB:03(EMC):2026 dated 27-08-2026: Final/Revised Response Sheets for the CBT Held on 29-10-2026 for Scientist/Engineers 'SC' (EMC) and Redressal of Objections Received",
+   "url": "https://www.isro.gov.in/ICRB_Recruitment13.html",
+   "kind": "job",
+   "date": "2026-08-27",
+   "first_seen": "2026-12-17T12:56+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "34b5e137b437",
    "source": "isro",
    "org": "Indian Space Research Organisation (ISRO)",
@@ -12765,21 +12849,21 @@
  "old_ids": [],
  "health": {
   "ssc": {
-   "ok": true,
-   "items": 1007,
-   "checked": "2026-12-14T08:04+00:00"
+   "ok": false,
+   "error": "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isPaginationRequired=false&isAttachment=true&language=english&attributes=id%2Cheadline%2CcontentType%2CcreatedAt: <urlopen error timed out>",
+   "checked": "2026-12-17T12:56+00:00",
+   "last_ok": "2026-12-14T08:04+00:00"
   },
   "ibps": {
-   "ok": false,
-   "error": "https://www.ibps.in/: <urlopen error [Errno 104] Connection reset by peer>",
-   "checked": "2026-12-14T08:04+00:00",
-   "last_ok": "2026-12-14T04:34+00:00"
+   "ok": true,
+   "items": 9,
+   "checked": "2026-12-17T12:56+00:00"
   },
   "isro": {
    "ok": true,
-   "items": 43,
-   "checked": "2026-12-14T08:04+00:00"
+   "items": 31,
+   "checked": "2026-12-17T12:56+00:00"
   }
  },
- "updated": "2026-12-10T16:34+00:00"
+ "updated": "2026-12-17T12:56+00:00"
 }
