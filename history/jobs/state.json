@@ -1,6 +1,30 @@
 {
  "items": [
   {
+   "id": "e66ed9f7be47",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Selection Panel for the post of Scientist/ Engineer- 'SC' (Industrial Engineering) against Advertisement No. URSC:01:2026 dated 21.03.2026",
+   "url": "https://www.isro.gov.in/URSCRecruitment2026_1.html",
+   "kind": "result",
+   "date": "2026-03-21",
+   "first_seen": "2026-12-21T12:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "645d5abf5a37",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No. ISRO:ICRB:03(EMC):2026 dated 27-08-2026:Documents to be submitted by the candidates shortlisted for attending the interview for Computer Science and Mechanical disciplines",
+   "url": "https://www.isro.gov.in/ICRB_Recruitment13.html",
+   "kind": "result",
+   "date": "2026-08-27",
+   "first_seen": "2026-12-21T12:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "f3c165205562",
    "source": "ibps",
    "org": "Institute of Banking Personnel Selection (IBPS)",
@@ -12851,19 +12875,19 @@
   "ssc": {
    "ok": false,
    "error": "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isPaginationRequired=false&isAttachment=true&language=english&attributes=id%2Cheadline%2CcontentType%2CcreatedAt: <urlopen error timed out>",
-   "checked": "2026-12-17T12:56+00:00",
+   "checked": "2026-12-21T12:34+00:00",
    "last_ok": "2026-12-14T08:04+00:00"
   },
   "ibps": {
    "ok": true,
-   "items": 9,
-   "checked": "2026-12-17T12:56+00:00"
+   "items": 6,
+   "checked": "2026-12-21T12:34+00:00"
   },
   "isro": {
    "ok": true,
-   "items": 31,
-   "checked": "2026-12-17T12:56+00:00"
+   "items": 32,
+   "checked": "2026-12-21T12:34+00:00"
   }
  },
- "updated": "2026-12-17T12:56+00:00"
+ "updated": "2026-12-21T12:34+00:00"
 }
