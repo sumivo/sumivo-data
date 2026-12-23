@@ -1,6 +1,66 @@
 {
  "items": [
   {
+   "id": "4857c79195d3",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "RCF: Recruitment of Operator (Chemical) Trainee",
+   "url": "https://ibpsreg.ibps.in/rcflocedec26/",
+   "kind": "job",
+   "date": null,
+   "first_seen": "2026-12-23T05:55+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "9f0661d255b2",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "NABARD: Recruitment to the post of Assistant Manager",
+   "url": "https://ibpsreg.ibps.in/nabrdamdec26/",
+   "kind": "job",
+   "date": null,
+   "first_seen": "2026-12-23T05:55+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "3a8c24935204",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "IPPBL: Recruitment of Junior Associate (No Scale) and Assistant Manager (Scale-I)",
+   "url": "https://ibpsreg.ibps.in/ippblmay26/",
+   "kind": "job",
+   "date": null,
+   "first_seen": "2026-12-23T05:55+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "0fbfb13e3814",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "RCF: Recruitment of Various Posts",
+   "url": "https://ibpsreg.ibps.in/rcflvapdec26/",
+   "kind": "job",
+   "date": null,
+   "first_seen": "2026-12-23T05:55+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "955d54cccdd6",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "BOM: Recruitment of Generalist Officers in Scale II",
+   "url": "https://ibpsreg.ibps.in/bomgeooct26/",
+   "kind": "job",
+   "date": null,
+   "first_seen": "2026-12-23T05:55+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "e66ed9f7be47",
    "source": "isro",
    "org": "Indian Space Research Organisation (ISRO)",
@@ -12875,19 +12935,19 @@
   "ssc": {
    "ok": false,
    "error": "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isPaginationRequired=false&isAttachment=true&language=english&attributes=id%2Cheadline%2CcontentType%2CcreatedAt: <urlopen error timed out>",
-   "checked": "2026-12-21T12:34+00:00",
+   "checked": "2026-12-23T05:55+00:00",
    "last_ok": "2026-12-14T08:04+00:00"
   },
   "ibps": {
    "ok": true,
-   "items": 6,
-   "checked": "2026-12-21T12:34+00:00"
+   "items": 11,
+   "checked": "2026-12-23T05:55+00:00"
   },
   "isro": {
    "ok": true,
    "items": 32,
-   "checked": "2026-12-21T12:34+00:00"
+   "checked": "2026-12-23T05:55+00:00"
   }
  },
- "updated": "2026-12-21T12:34+00:00"
+ "updated": "2026-12-23T05:55+00:00"
 }
