@@ -1,6 +1,30 @@
 {
  "items": [
   {
+   "id": "00a43674ee84",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "Canara Bank: Engagement to the posts of Internal Ombudsman and Chief Digital Officer on Contract Basis",
+   "url": "https://ibpsreg.ibps.in/cabocdonov26/",
+   "kind": "job",
+   "date": "2026-12-24",
+   "first_seen": "2026-12-24T17:04+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "db2465b43edb",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "RCF: Recruitment for the post of Officer (Finance) E1 Grade",
+   "url": "https://ibpsreg.ibps.in/rcffodec26/",
+   "kind": "job",
+   "date": "2026-12-24",
+   "first_seen": "2026-12-24T17:04+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "4857c79195d3",
    "source": "ibps",
    "org": "Institute of Banking Personnel Selection (IBPS)",
@@ -12935,19 +12959,19 @@
   "ssc": {
    "ok": false,
    "error": "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isPaginationRequired=false&isAttachment=true&language=english&attributes=id%2Cheadline%2CcontentType%2CcreatedAt: <urlopen error timed out>",
-   "checked": "2026-12-23T05:55+00:00",
+   "checked": "2026-12-24T17:04+00:00",
    "last_ok": "2026-12-14T08:04+00:00"
   },
   "ibps": {
    "ok": true,
-   "items": 11,
-   "checked": "2026-12-23T05:55+00:00"
+   "items": 12,
+   "checked": "2026-12-24T17:04+00:00"
   },
   "isro": {
    "ok": true,
    "items": 32,
-   "checked": "2026-12-23T05:55+00:00"
+   "checked": "2026-12-24T17:04+00:00"
   }
  },
- "updated": "2026-12-23T05:55+00:00"
+ "updated": "2026-12-24T17:04+00:00"
 }
