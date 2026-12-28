@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "7ce2951766a9",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No. ISRO:ICRB:03(EMC):2026 dated 27-08-2026: Electronics Discipline - No candidates are qualified as per the guidelines stipulated in the advertisement.",
+   "url": "https://www.isro.gov.in/ICRB_Recruitment13.html",
+   "kind": "job",
+   "date": "2026-08-27",
+   "first_seen": "2026-12-28T14:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "00a43674ee84",
    "source": "ibps",
    "org": "Institute of Banking Personnel Selection (IBPS)",
@@ -12959,19 +12971,19 @@
   "ssc": {
    "ok": false,
    "error": "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isPaginationRequired=false&isAttachment=true&language=english&attributes=id%2Cheadline%2CcontentType%2CcreatedAt: <urlopen error timed out>",
-   "checked": "2026-12-24T17:04+00:00",
+   "checked": "2026-12-28T14:34+00:00",
    "last_ok": "2026-12-14T08:04+00:00"
   },
   "ibps": {
    "ok": true,
-   "items": 12,
-   "checked": "2026-12-24T17:04+00:00"
+   "items": 11,
+   "checked": "2026-12-28T14:34+00:00"
   },
   "isro": {
    "ok": true,
-   "items": 32,
-   "checked": "2026-12-24T17:04+00:00"
+   "items": 34,
+   "checked": "2026-12-28T14:34+00:00"
   }
  },
- "updated": "2026-12-24T17:04+00:00"
+ "updated": "2026-12-28T14:34+00:00"
 }
