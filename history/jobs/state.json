@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "f6c7a295eb9c",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "Advt No.ISTRAC:02:2026 dated 27.06.2026 - Selection results",
+   "url": "https://www.isro.gov.in/ISTRACRecruitment4.html",
+   "kind": "result",
+   "date": "2026-06-27",
+   "first_seen": "2026-12-29T14:04+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "7ce2951766a9",
    "source": "isro",
    "org": "Indian Space Research Organisation (ISRO)",
@@ -12971,19 +12983,19 @@
   "ssc": {
    "ok": false,
    "error": "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isPaginationRequired=false&isAttachment=true&language=english&attributes=id%2Cheadline%2CcontentType%2CcreatedAt: <urlopen error timed out>",
-   "checked": "2026-12-28T14:34+00:00",
+   "checked": "2026-12-29T14:04+00:00",
    "last_ok": "2026-12-14T08:04+00:00"
   },
   "ibps": {
    "ok": true,
    "items": 11,
-   "checked": "2026-12-28T14:34+00:00"
+   "checked": "2026-12-29T14:04+00:00"
   },
   "isro": {
    "ok": true,
-   "items": 34,
-   "checked": "2026-12-28T14:34+00:00"
+   "items": 35,
+   "checked": "2026-12-29T14:04+00:00"
   }
  },
- "updated": "2026-12-28T14:34+00:00"
+ "updated": "2026-12-29T14:04+00:00"
 }
