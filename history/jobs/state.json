@@ -1,6 +1,54 @@
 {
  "items": [
   {
+   "id": "109519e0c142",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "NABFID: Recruitment of Officers (Senior Analyst Grade) On Full Term (Regular Basis)",
+   "url": "https://ibpsreg.ibps.in/nabsagnov26/",
+   "kind": "job",
+   "date": "2026-12-31",
+   "first_seen": "2026-12-31T09:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "97068d3fb49a",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "NABFID: Recruitment of Officers (Senior Analyst Grade) on Fixed Term Basis (On Contract)",
+   "url": "https://ibpsreg.ibps.in/naboftnov26/",
+   "kind": "job",
+   "date": "2026-12-31",
+   "first_seen": "2026-12-31T09:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "9ba554242ddf",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "OICL: Recruitment of 596 Administrative Officers (Scale-I)",
+   "url": "https://ibpsreg.ibps.in/oiclaoapr26/",
+   "kind": "job",
+   "date": "2026-12-29",
+   "first_seen": "2026-12-31T09:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
+   "id": "3e7b47c8f0c8",
+   "source": "ibps",
+   "org": "Institute of Banking Personnel Selection (IBPS)",
+   "title": "UIICL: Recruitment of Assistant",
+   "url": "https://ibpsreg.ibps.in/uiiclajul26/",
+   "kind": "job",
+   "date": "2026-12-26",
+   "first_seen": "2026-12-31T09:34+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "f6c7a295eb9c",
    "source": "isro",
    "org": "Indian Space Research Organisation (ISRO)",
@@ -12983,19 +13031,19 @@
   "ssc": {
    "ok": false,
    "error": "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isPaginationRequired=false&isAttachment=true&language=english&attributes=id%2Cheadline%2CcontentType%2CcreatedAt: <urlopen error timed out>",
-   "checked": "2026-12-29T14:04+00:00",
+   "checked": "2026-12-31T09:34+00:00",
    "last_ok": "2026-12-14T08:04+00:00"
   },
   "ibps": {
    "ok": true,
-   "items": 11,
-   "checked": "2026-12-29T14:04+00:00"
+   "items": 14,
+   "checked": "2026-12-31T09:34+00:00"
   },
   "isro": {
    "ok": true,
    "items": 35,
-   "checked": "2026-12-29T14:04+00:00"
+   "checked": "2026-12-31T09:34+00:00"
   }
  },
- "updated": "2026-12-29T14:04+00:00"
+ "updated": "2026-12-31T09:34+00:00"
 }
