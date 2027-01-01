@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "e3c294ca453a",
+   "source": "isro",
+   "org": "Indian Space Research Organisation (ISRO)",
+   "title": "ADVT NO. ISRO:ICRB:01(A-JPA):2026 Dated 27.07.2026: - Zone-wise selection Panels with written test scores",
+   "url": "https://www.isro.gov.in/ICRB_Recruitment11.html",
+   "kind": "result",
+   "date": "2026-07-27",
+   "first_seen": "2027-01-01T10:04+00:00",
+   "announce": true,
+   "posted": true
+  },
+  {
    "id": "109519e0c142",
    "source": "ibps",
    "org": "Institute of Banking Personnel Selection (IBPS)",
@@ -13031,19 +13043,19 @@
   "ssc": {
    "ok": false,
    "error": "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=25&contentType=notice-boards&key=createdAt&order=DESC&isPaginationRequired=false&isAttachment=true&language=english&attributes=id%2Cheadline%2CcontentType%2CcreatedAt: <urlopen error timed out>",
-   "checked": "2026-12-31T09:34+00:00",
+   "checked": "2027-01-01T10:04+00:00",
    "last_ok": "2026-12-14T08:04+00:00"
   },
   "ibps": {
    "ok": true,
-   "items": 14,
-   "checked": "2026-12-31T09:34+00:00"
+   "items": 12,
+   "checked": "2027-01-01T10:04+00:00"
   },
   "isro": {
    "ok": true,
-   "items": 35,
-   "checked": "2026-12-31T09:34+00:00"
+   "items": 32,
+   "checked": "2027-01-01T10:04+00:00"
   }
  },
- "updated": "2026-12-31T09:34+00:00"
+ "updated": "2027-01-01T10:04+00:00"
 }
